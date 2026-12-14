@@ -1,0 +1,73 @@
+%% VerifiChain — Logical Class Diagram (domain + services)
+
+classDiagram
+  class User {
+    +ObjectId _id
+    +String email
+    +String passwordHash
+    +String role
+    +String fullName
+    +ObjectId institutionId
+    +Boolean isActive
+    +save()
+  }
+
+  class Institution {
+    +ObjectId _id
+    +String name
+    +String contactEmail
+    +String status
+    +save()
+  }
+
+  class Certificate {
+    +ObjectId _id
+    +String certificateId
+    +String recipientEmail
+    +String integrityHash
+    +String status
+    +Date issueDate
+    +Date expiryDate
+  }
+
+  class AuditLog {
+    +ObjectId _id
+    +String action
+    +String certificateId
+    +Object details
+    +Date createdAt
+  }
+
+  class CryptoService {
+    +canonicalCertificatePayload(fields)$ String
+    +computeIntegrityHash(fields)$ String
+    +signVerificationToken(id)$ String
+  }
+
+  class VerificationService {
+    +evaluateCertificate(cert)$ Outcome
+    +publicCertificateView(cert)$ Object
+  }
+
+  class PdfService {
+    +buildCertificatePdf(ctx)$ Buffer
+  }
+
+  class QrService {
+    +verificationUrl(id)$ String
+    +generateQrDataUrl(id)$ String
+  }
+
+  class AuditService {
+    +logAudit(event)$ void
+  }
+
+  Institution "1" --> "*" Certificate : owns
+  User "1" --> "*" Certificate : issues
+  User "*" --> "0..1" Institution : member
+  User "1" --> "*" AuditLog : triggers
+  Certificate "1" --> "*" AuditLog : referenced
+
+  VerificationService ..> CryptoService : uses
+  VerificationService ..> Certificate : reads
+  PdfService ..> QrService : uses

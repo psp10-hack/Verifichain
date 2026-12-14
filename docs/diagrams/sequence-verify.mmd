@@ -1,0 +1,39 @@
+%% VerifiChain — Sequence: Public Certificate Verification
+
+sequenceDiagram
+  autonumber
+  actor User as Public verifier
+  participant SPA as React Verify page
+  participant API as verifyController
+  participant DB as MongoDB
+  participant VS as verificationService
+  participant Crypto as cryptoService
+  participant Audit as auditService
+
+  User->>SPA: Enter certificate ID or scan QR URL
+  SPA->>API: GET /api/verify/:certificateId
+  API->>DB: Certificate.findOne + populate institution
+  DB-->>API: certificate or null
+
+  API->>VS: evaluateCertificate(certificate)
+  alt certificate missing
+    VS-->>API: NOT_FOUND
+  else certificate present
+    VS->>Crypto: computeIntegrityHash(fields)
+    Crypto-->>VS: recomputed hash
+    alt hash mismatch
+      VS-->>API: TAMPERED
+    else status revoked
+      VS-->>API: REVOKED
+    else expiry in past
+      VS-->>API: EXPIRED
+    else institution not approved
+      VS-->>API: ISSUER UNVERIFIED
+    else
+      VS-->>API: VALID
+    end
+  end
+
+  API->>Audit: logAudit(VERIFICATION_REQUEST)
+  API-->>SPA: outcome, message, publicCertificateView
+  SPA-->>User: Display result badge and details

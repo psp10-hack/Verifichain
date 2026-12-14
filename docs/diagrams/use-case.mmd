@@ -1,0 +1,47 @@
+%% VerifiChain — Use Case Diagram
+%% Render in Mermaid-compatible tools
+
+flowchart LR
+  subgraph actors["Actors"]
+    Admin((Administrator))
+    Issuer((Issuer))
+    Student((Student))
+    Public((Public verifier))
+  end
+
+  subgraph system["VerifiChain System"]
+    UC1([Manage institutions])
+    UC2([Create issuer accounts])
+    UC3([View audit logs])
+    UC4([Manage users])
+    UC5([Issue certificate])
+    UC6([Revoke certificate])
+    UC7([Download PDF])
+    UC8([Register as student])
+    UC9([View own certificates])
+    UC10([Verify certificate])
+    UC11([Register institution request])
+    UC12([Login / Logout])
+  end
+
+  Admin --> UC1
+  Admin --> UC2
+  Admin --> UC3
+  Admin --> UC4
+  Admin --> UC12
+
+  Issuer --> UC5
+  Issuer --> UC6
+  Issuer --> UC7
+  Issuer --> UC12
+
+  Student --> UC8
+  Student --> UC9
+  Student --> UC7
+  Student --> UC12
+
+  Public --> UC10
+  Public --> UC11
+
+  UC5 -.->|includes| UC7
+  UC9 -.->|includes| UC7

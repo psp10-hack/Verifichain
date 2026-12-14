@@ -1,0 +1,32 @@
+%% VerifiChain — Deployment Diagram
+
+flowchart TB
+  subgraph client["Client device"]
+    Browser["Web browser"]
+  end
+
+  subgraph web_tier["Presentation tier"]
+    Vite["Vite dev server or static CDN/Nginx<br/>port 43123 (dev)"]
+    SPA["React SPA assets"]
+    Vite --> SPA
+  end
+
+  subgraph app_tier["Application tier"]
+    Node["Node.js process"]
+    Express["Express API<br/>port 43124"]
+    Node --> Express
+  end
+
+  subgraph data_tier["Data tier"]
+    Mongo["MongoDB<br/>MONGODB_URI"]
+  end
+
+  Browser --> Vite
+  Browser -->|"API JSON / cookies<br/>/api/*"| Express
+  Express -->|"Mongoose driver"| Mongo
+
+  subgraph config["Configuration"]
+    Env[".env: JWT_SECRET, HMAC_SECRET,<br/>PUBLIC_APP_URL, CORS_ORIGIN"]
+  end
+
+  Express -.-> Env
