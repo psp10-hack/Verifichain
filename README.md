@@ -24,6 +24,10 @@ See `docs/ARCHITECTURE.md` for diagrams and `docs/TECH_STACK.md` for technology 
 - npm 10+
 - Optional: MongoDB 6+ for persistent data (`MONGODB_URI`)
 
+## Editor plugins (MongoDB + Postman)
+
+See **`docs/PLUGINS_SETUP.md`** — connect MongoDB for VS Code to `mongodb://127.0.0.1:27017/verifichain` and import Postman collection from `docs/postman/`.
+
 ## Quick start
 
 ```bash
