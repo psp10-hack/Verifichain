@@ -1,0 +1,124 @@
+# VerifiChain
+
+**A Secure Digital Certificate Issuance and Verification Platform**
+
+VerifiChain is a full-stack academic software engineering project (FSD) that provides centralized digital certificate lifecycle management: approved institutions issue tamper-evident credentials, recipients access them online, and third parties verify authenticity via certificate ID or QR code—without blockchain or Web3.
+
+## Problem
+
+Paper and manual verification are slow, loss-prone, and vulnerable to forgery. VerifiChain centralizes issuance, storage, integrity checking (SHA-256), revocation, and public verification.
+
+## Architecture
+
+Traditional **three-tier** monolith:
+
+- **Presentation:** React + Vite (`frontend/`)
+- **Application:** Node.js + Express REST API (`backend/`)
+- **Data:** MongoDB via Mongoose (in-memory MongoDB when `MONGODB_URI` is unset—suitable for local demo)
+
+See `docs/ARCHITECTURE.md` for diagrams and `docs/TECH_STACK.md` for technology choices.
+
+## Prerequisites
+
+- Node.js 20+ (22 recommended)
+- npm 10+
+- Optional: MongoDB 6+ for persistent data (`MONGODB_URI`)
+
+## Quick start
+
+```bash
+# Terminal 1 — API
+cd backend
+cp .env.example .env   # or use the dev defaults already documented
+npm install
+npm start              # http://127.0.0.1:43124
+
+# Terminal 2 — UI
+cd frontend
+npm install
+npm run dev            # http://127.0.0.1:43123
+```
+
+On first startup with `SEED_ON_START=true`, demo users and sample certificates are created automatically.
+
+### Demo credentials (development only)
+
+| Role    | Email                     | Password        |
+|---------|---------------------------|-----------------|
+| Admin   | `admin@verifichain.demo`  | `ChangeMe!123`  |
+| Issuer  | `issuer@nitdemo.edu`      | `ChangeMe!123`  |
+| Student | `student@example.com`     | `ChangeMe!123`  |
+
+Change all passwords before any real deployment.
+
+### Sample certificate IDs (after seed)
+
+- **VALID:** `VC-DEMO-VALID-001`
+- **REVOKED:** `VC-DEMO-REVOKED-001`
+- **EXPIRED:** `VC-DEMO-EXPIRED-001`
+
+Public verification: open the app → **Verify** → enter an ID, or visit `/verify/VC-DEMO-VALID-001`.
+
+## Database seeding
+
+```bash
+cd backend
+npm run seed           # skip if data exists
+npm run seed -- --force   # reset and re-seed
+```
+
+## Tests
+
+```bash
+cd backend
+npm test
+```
+
+Documentation: `docs/TESTING.md`.
+
+## API documentation
+
+`docs/API_DOCUMENTATION.md` — all `/api/*` endpoints.
+
+## Demo workflow (viva / presentation)
+
+1. **Admin** — log in → Institutions → approve pending (seed already includes approved schools) → Issuers (create if needed).
+2. **Issuer** — log in → Issue certificate → note certificate ID and QR.
+3. **Student** — log in → open certificate → download PDF.
+4. **Public verifier** — Verify page → enter ID or scan QR → see VALID / REVOKED / EXPIRED / TAMPERED.
+5. **Issuer** — revoke a certificate → verify again shows **REVOKED**.
+6. **Admin** — Audit log → show issuance, login, verification events.
+
+Full role guide: `docs/USER_GUIDE.md`.
+
+## Project structure
+
+```
+backend/          Express API, models, services, tests
+frontend/         React UI
+docs/             Requirements, design, API, testing, syllabus mapping, diagrams
+```
+
+## Security notes
+
+- Passwords hashed with **bcrypt**; certificate integrity uses **SHA-256** over canonical JSON (not encryption).
+- JWT in httpOnly cookie plus optional Bearer token for API clients.
+- Institution-scoped access for issuers; email-scoped access for students.
+- Never commit `.env` or production secrets.
+
+## Limitations
+
+- Centralized trust model (institution approval), not a public ledger.
+- In-memory MongoDB resets when the API process restarts unless `MONGODB_URI` points to a real server.
+- PDF layout is functional, not a branded template designer.
+
+## Future enhancements
+
+- Email notifications to recipients on issuance
+- Bulk CSV import for institutions
+- Multi-factor authentication for admins
+- Object storage for generated PDFs
+
+## Academic alignment
+
+No official FSD syllabus file was found in this repository. `docs/SYLLABUS_MAPPING.md` maps typical FSD syllabus units to VerifiChain modules with honest implementation status.

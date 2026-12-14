@@ -1,0 +1,46 @@
+const JSON_HEADERS = { 'Content-Type': 'application/json' };
+
+export async function api(path, { method = 'GET', body, token } = {}) {
+  const headers = { ...JSON_HEADERS };
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const res = await fetch(`/api${path}`, {
+    method,
+    headers,
+    credentials: 'include',
+    body: body ? JSON.stringify(body) : undefined,
+  });
+
+  const isJson = res.headers.get('content-type')?.includes('application/json');
+  if (!isJson && res.ok) {
+    return { success: true, blob: await res.blob(), res };
+  }
+
+  const data = isJson ? await res.json() : null;
+  if (!res.ok) {
+    const message = data?.message || res.statusText;
+    const err = new Error(message);
+    err.status = res.status;
+    err.data = data;
+    throw err;
+  }
+  return data;
+}
+
+export async function downloadWithAuth(path, token, filename) {
+  const res = await fetch(`/api${path}`, {
+    credentials: 'include',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message || 'Download failed');
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}

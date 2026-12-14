@@ -1,0 +1,165 @@
+import bcrypt from 'bcryptjs';
+import { Institution } from '../models/Institution.js';
+import { User } from '../models/User.js';
+import { Certificate } from '../models/Certificate.js';
+import { AuditLog } from '../models/AuditLog.js';
+import { logAudit } from '../services/auditService.js';
+import { ok, fail } from '../utils/apiResponse.js';
+
+export async function dashboardStats(_req, res) {
+  const [institutions, users, certificates, audits, pending] = await Promise.all([
+    Institution.countDocuments(),
+    User.countDocuments(),
+    Certificate.countDocuments(),
+    AuditLog.countDocuments(),
+    Institution.countDocuments({ status: 'pending' }),
+  ]);
+  return ok(res, { institutions, users, certificates, auditEvents: audits, pendingInstitutions: pending });
+}
+
+export async function listInstitutions(_req, res) {
+  const items = await Institution.find().sort({ createdAt: -1 });
+  return ok(res, items);
+}
+
+export async function registerInstitution(req, res, next) {
+  try {
+    const { name, contactEmail, registrationNumber, address, website } = req.body;
+    if (!name || !contactEmail) {
+      return fail(res, 'Institution name and contact email are required');
+    }
+    const institution = await Institution.create({
+      name,
+      contactEmail,
+      registrationNumber: registrationNumber || '',
+      address: address || '',
+      website: website || '',
+      status: 'pending',
+      registeredByUserId: req.user._id,
+    });
+    await logAudit({
+      userId: req.user._id,
+      action: 'INSTITUTION_REGISTERED',
+      institutionId: institution._id,
+      details: { name },
+      ipAddress: req.ip,
+    });
+    return ok(res, institution, 201);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function updateInstitutionStatus(req, res, next) {
+  try {
+    const { status, statusReason } = req.body;
+    const allowed = ['approved', 'rejected', 'suspended', 'pending'];
+    if (!allowed.includes(status)) {
+      return fail(res, 'Invalid status');
+    }
+    const institution = await Institution.findById(req.params.id);
+    if (!institution) return fail(res, 'Institution not found', 404);
+
+    institution.status = status;
+    institution.statusReason = statusReason || '';
+    await institution.save();
+
+    await logAudit({
+      userId: req.user._id,
+      action: `INSTITUTION_${status.toUpperCase()}`,
+      institutionId: institution._id,
+      details: { status, statusReason },
+      ipAddress: req.ip,
+    });
+
+    return ok(res, institution);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function createIssuer(req, res, next) {
+  try {
+    const { email, password, fullName, institutionId, jobTitle } = req.body;
+    if (!email || !password || !fullName || !institutionId) {
+      return fail(res, 'Email, password, full name, and institution are required');
+    }
+    const institution = await Institution.findById(institutionId);
+    if (!institution) return fail(res, 'Institution not found', 404);
+    if (institution.status !== 'approved') {
+      return fail(res, 'Institution must be approved before creating issuers', 400);
+    }
+
+    const existing = await User.findOne({ email: email.toLowerCase() });
+    if (existing) return fail(res, 'Email already in use', 409);
+
+    const passwordHash = await bcrypt.hash(password, 12);
+    const user = await User.create({
+      email,
+      passwordHash,
+      fullName,
+      role: 'issuer',
+      institutionId,
+      jobTitle: jobTitle || 'Certificate Issuer',
+    });
+
+    await logAudit({
+      userId: req.user._id,
+      action: 'ISSUER_CREATED',
+      institutionId,
+      details: { issuerEmail: email },
+      ipAddress: req.ip,
+    });
+
+    return ok(res, { id: user._id, email: user.email, fullName: user.fullName, institutionId }, 201);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function listUsers(_req, res) {
+  const users = await User.find().select('-passwordHash').sort({ createdAt: -1 });
+  return ok(res, users);
+}
+
+export async function setUserActive(req, res, next) {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) return fail(res, 'User not found', 404);
+    user.isActive = Boolean(req.body.isActive);
+    await user.save();
+    await logAudit({
+      userId: req.user._id,
+      action: 'USER_STATUS_CHANGED',
+      details: { targetUserId: user._id, isActive: user.isActive },
+      ipAddress: req.ip,
+    });
+    return ok(res, { id: user._id, isActive: user.isActive });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function listAllCertificates(req, res) {
+  const q = req.query.q ? String(req.query.q) : '';
+  const filter = q
+    ? {
+        $or: [
+          { certificateId: new RegExp(q, 'i') },
+          { recipientName: new RegExp(q, 'i') },
+          { title: new RegExp(q, 'i') },
+        ],
+      }
+    : {};
+  const items = await Certificate.find(filter)
+    .populate('institutionId', 'name status')
+    .sort({ createdAt: -1 })
+    .limit(200);
+  return ok(res, items);
+}
+
+export async function listAuditLogs(req, res) {
+  const limit = Math.min(Number(req.query.limit) || 100, 500);
+  const items = await AuditLog.find().sort({ createdAt: -1 }).limit(limit).populate('userId', 'email fullName role');
+  return ok(res, items);
+}
