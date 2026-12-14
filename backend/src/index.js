@@ -11,8 +11,8 @@ async function main() {
   }
 
   const app = createApp();
-  app.listen(env.port, '127.0.0.1', () => {
-    console.log(`VerifiChain API listening on http://127.0.0.1:${env.port}`);
+  app.listen(env.port, env.host, () => {
+    console.log(`VerifiChain API listening on http://localhost:${env.port} (host ${env.host})`);
   });
 }
 

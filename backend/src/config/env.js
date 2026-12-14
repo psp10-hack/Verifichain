@@ -4,6 +4,8 @@ dotenv.config();
 
 export const env = {
   port: Number(process.env.PORT) || 43124,
+  /** Empty = listen on all interfaces (fixes Vite proxy on some macOS setups). */
+  host: process.env.HOST || '0.0.0.0',
   mongodbUri: process.env.MONGODB_URI || '',
   jwtSecret: process.env.JWT_SECRET || 'dev-only-jwt-secret-change-in-production',
   hmacSecret: process.env.HMAC_SECRET || 'dev-only-hmac-secret',

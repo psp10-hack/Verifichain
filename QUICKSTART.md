@@ -40,7 +40,7 @@ npm run dev
 Leave this terminal **open**. You should see:
 
 - API: `http://127.0.0.1:43124`
-- Web: `http://127.0.0.1:43123`
+- Web: `http://localhost:43123` (use `localhost`, not only `127.0.0.1`, on macOS)
 
 Open the web URL in your browser.
 

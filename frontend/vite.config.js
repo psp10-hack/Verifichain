@@ -4,12 +4,14 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   plugins: [react()],
   server: {
-    host: '127.0.0.1',
+    host: 'localhost',
     port: 43123,
+    strictPort: true,
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:43124',
+        target: 'http://localhost:43124',
         changeOrigin: true,
+        secure: false,
       },
     },
   },
