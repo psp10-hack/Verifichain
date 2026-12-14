@@ -50,9 +50,21 @@ export function createApp() {
     const data = { status: 'ok', service: 'verifichain-api' };
     if (env.nodeEnv === 'development') {
       const { User } = await import('./models/User.js');
-      data.usersInDatabase = await User.countDocuments();
+      const { Institution } = await import('./models/Institution.js');
+      const { Certificate } = await import('./models/Certificate.js');
+      const { AuditLog } = await import('./models/AuditLog.js');
+      data.database = {
+        name: 'verifichain',
+        collections: {
+          users: await User.countDocuments(),
+          institutions: await Institution.countDocuments(),
+          certificates: await Certificate.countDocuments(),
+          auditlogs: await AuditLog.countDocuments(),
+        },
+      };
       data.demoLogin =
-        'admin@verifichain.demo / ChangeMe!123 (run npm run seed if usersInDatabase is 0)';
+        'admin@verifichain.demo / ChangeMe!123 (run npm run seed if counts are 0)';
+      data.mongoPluginHint = 'MongoDB plugin: mongodb://127.0.0.1:27017 → database verifichain';
     }
     res.json({ success: true, data });
   });
