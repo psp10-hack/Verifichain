@@ -209,7 +209,13 @@ npm test
 
 ---
 
-## Import API collection
+## Import API collection (Postman UI)
 
-Postman or Bruno: import `docs/postman/VerifiChain.postman_collection.json`  
-Base URL: `http://127.0.0.1:43124`
+See **`docs/POSTMAN_DEMO.md`** — full walkthrough for GET / POST / PATCH in Postman.
+
+Import:
+
+- `docs/postman/VerifiChain.postman_collection.json`
+- `docs/postman/VerifiChain.local.postman_environment.json`
+
+Base URL: `http://localhost:43124`

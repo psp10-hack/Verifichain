@@ -1,84 +1,386 @@
 {
   "info": {
-    "name": "VerifiChain API Demo",
-    "description": "Import into Postman or Bruno. Set baseUrl to http://127.0.0.1:43124",
+    "name": "VerifiChain API (Full REST Demo)",
+    "description": "Import with VerifiChain.local.postman_environment.json. Start API: npm run dev. Methods: GET, POST, PATCH (no DELETE/PUT by design).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://127.0.0.1:43124" },
-    { "key": "certificateId", "value": "VC-DEMO-VALID-001" }
+    { "key": "baseUrl", "value": "http://localhost:43124" },
+    { "key": "certificateId", "value": "VC-DEMO-VALID-001" },
+    { "key": "institutionId", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "token", "value": "" }
   ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
   "item": [
     {
-      "name": "Health",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/health"
-      }
-    },
-    {
-      "name": "Verify (public)",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/verify/{{certificateId}}"
-      }
-    },
-    {
-      "name": "Login Admin",
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"email\":\"admin@verifichain.demo\",\"password\":\"ChangeMe!123\"}"
+      "name": "1 — Public (no login)",
+      "item": [
+        {
+          "name": "GET Health",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
+          }
         },
-        "url": "{{baseUrl}}/api/auth/login"
-      }
-    },
-    {
-      "name": "Admin Dashboard",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/admin/dashboard"
-      }
-    },
-    {
-      "name": "Login Issuer",
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"email\":\"issuer@nitdemo.edu\",\"password\":\"ChangeMe!123\"}"
+        {
+          "name": "GET Verify certificate (public)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/verify/{{certificateId}}"
+          }
         },
-        "url": "{{baseUrl}}/api/auth/login"
-      }
+        {
+          "name": "POST Institution self-registration",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Demo College\",\n  \"contactEmail\": \"postman@demo.edu\",\n  \"registrationNumber\": \"PM-001\"\n}"
+            },
+            "url": "{{baseUrl}}/api/institutions/register"
+          }
+        }
+      ]
     },
     {
-      "name": "Issue Certificate",
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\"recipientName\":\"Demo User\",\"recipientEmail\":\"demo@test.com\",\"title\":\"API Demo Cert\",\"issueDate\":\"2025-01-15\"}"
+      "name": "2 — Auth",
+      "item": [
+        {
+          "name": "POST Register student",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Postman Student\",\n  \"email\": \"postman.student@test.com\",\n  \"password\": \"password12345\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
         },
-        "url": "{{baseUrl}}/api/issuer/certificates"
-      }
+        {
+          "name": "POST Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.data && j.data.token) {",
+                  "  pm.collectionVariables.set('token', j.data.token);",
+                  "  pm.environment.set('token', j.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@verifichain.demo\",\n  \"password\": \"ChangeMe!123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "POST Login Issuer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.data && j.data.token) {",
+                  "  pm.collectionVariables.set('token', j.data.token);",
+                  "  pm.environment.set('token', j.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"issuer@nitdemo.edu\",\n  \"password\": \"ChangeMe!123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "POST Login Student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.data && j.data.token) {",
+                  "  pm.collectionVariables.set('token', j.data.token);",
+                  "  pm.environment.set('token', j.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student@example.com\",\n  \"password\": \"ChangeMe!123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "GET Current user (me)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me" }
+        },
+        {
+          "name": "PATCH Update profile",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Platform Administrator\",\n  \"phone\": \"+91-90000-00000\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/profile"
+          }
+        },
+        {
+          "name": "POST Logout",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/auth/logout" }
+        }
+      ]
     },
     {
-      "name": "Student Certificates",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/student/certificates"
-      }
+      "name": "3 — Admin (login admin first)",
+      "item": [
+        {
+          "name": "GET Dashboard stats",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/dashboard" }
+        },
+        {
+          "name": "GET List institutions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.data && j.data[0]) pm.collectionVariables.set('institutionId', j.data[0]._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/institutions" }
+        },
+        {
+          "name": "POST Register institution (admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Admin Created Institute\",\n  \"contactEmail\": \"admin-create@demo.edu\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/institutions"
+          }
+        },
+        {
+          "name": "PATCH Approve institution",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\",\n  \"statusReason\": \"Approved in Postman demo\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/institutions/{{institutionId}}/status"
+          }
+        },
+        {
+          "name": "POST Create issuer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"New Issuer\",\n  \"email\": \"new.issuer@nitdemo.edu\",\n  \"password\": \"ChangeMe!123\",\n  \"institutionId\": \"{{institutionId}}\",\n  \"jobTitle\": \"Registrar\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/issuers"
+          }
+        },
+        {
+          "name": "GET List users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "const student = (j.data || []).find(u => u.role === 'student');",
+                  "if (student) pm.collectionVariables.set('userId', student._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/users" }
+        },
+        {
+          "name": "PATCH Deactivate user",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"isActive\": true\n}" },
+            "url": "{{baseUrl}}/api/admin/users/{{userId}}/active"
+          }
+        },
+        {
+          "name": "GET All certificates",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/certificates" }
+        },
+        {
+          "name": "GET Audit logs",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/audit-logs" }
+        }
+      ]
     },
     {
-      "name": "Audit Logs",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/admin/audit-logs"
-      }
+      "name": "4 — Issuer (login issuer first)",
+      "item": [
+        {
+          "name": "GET Issuer dashboard",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/issuer/dashboard" }
+        },
+        {
+          "name": "POST Issue certificate",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.data && j.data.certificate) {",
+                  "  pm.collectionVariables.set('certificateId', j.data.certificate.certificateId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipientName\": \"API Demo Recipient\",\n  \"recipientEmail\": \"student@example.com\",\n  \"title\": \"Postman Issued Certificate\",\n  \"courseInfo\": \"REST API Demo\",\n  \"issueDate\": \"2025-01-20\"\n}"
+            },
+            "url": "{{baseUrl}}/api/issuer/certificates"
+          }
+        },
+        {
+          "name": "GET List institution certificates",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/issuer/certificates" }
+        },
+        {
+          "name": "GET Certificate by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/issuer/certificates/{{certificateId}}" }
+        },
+        {
+          "name": "POST Revoke certificate",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Revoked during Postman demonstration\"\n}"
+            },
+            "url": "{{baseUrl}}/api/issuer/certificates/{{certificateId}}/revoke"
+          }
+        },
+        {
+          "name": "GET Download certificate PDF",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/issuer/certificates/{{certificateId}}/pdf" }
+        }
+      ]
+    },
+    {
+      "name": "5 — Student (login student first)",
+      "item": [
+        {
+          "name": "GET Student dashboard",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/student/dashboard" }
+        },
+        {
+          "name": "GET My certificates",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/student/certificates" }
+        },
+        {
+          "name": "GET Certificate detail",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/student/certificates/{{certificateId}}" }
+        },
+        {
+          "name": "GET Download my PDF",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/student/certificates/{{certificateId}}/pdf" }
+        }
+      ]
+    },
+    {
+      "name": "6 — HTTP methods reference (explain in viva)",
+      "item": [
+        {
+          "name": "READ — GET (example verify)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/verify/VC-DEMO-REVOKED-001"
+          }
+        },
+        {
+          "name": "CREATE — POST (example login)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@verifichain.demo\",\n  \"password\": \"ChangeMe!123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "UPDATE — PATCH (example profile)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"phone\": \"demo-phone\"\n}" },
+            "url": "{{baseUrl}}/api/auth/profile"
+          }
+        }
+      ]
     }
   ]
 }
