@@ -9,6 +9,7 @@
     "dev": "npx concurrently -k -n api,web -c blue,green \"npm run dev:api\" \"npx wait-on -t 120000 http-get://localhost:43124/api/health && npm run dev:web\"",
     "test": "npm test --prefix backend",
     "seed": "npm run seed --prefix backend",
+    "reseed": "npm run seed --prefix backend -- --force",
     "demo:api": "bash scripts/demo-api.sh",
     "ports:free": "bash scripts/free-ports.sh"
   },

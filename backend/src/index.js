@@ -7,7 +7,7 @@ async function main() {
   await connectDatabase();
 
   if (env.seedOnStart) {
-    await runSeed({ quiet: true });
+    await runSeed({ quiet: false });
   }
 
   const app = createApp();
