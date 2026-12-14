@@ -1,0 +1,84 @@
+{
+  "info": {
+    "name": "VerifiChain API Demo",
+    "description": "Import into Postman or Bruno. Set baseUrl to http://127.0.0.1:43124",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:43124" },
+    { "key": "certificateId", "value": "VC-DEMO-VALID-001" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "Verify (public)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/verify/{{certificateId}}"
+      }
+    },
+    {
+      "name": "Login Admin",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"admin@verifichain.demo\",\"password\":\"ChangeMe!123\"}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Admin Dashboard",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/admin/dashboard"
+      }
+    },
+    {
+      "name": "Login Issuer",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"issuer@nitdemo.edu\",\"password\":\"ChangeMe!123\"}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Issue Certificate",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"recipientName\":\"Demo User\",\"recipientEmail\":\"demo@test.com\",\"title\":\"API Demo Cert\",\"issueDate\":\"2025-01-15\"}"
+        },
+        "url": "{{baseUrl}}/api/issuer/certificates"
+      }
+    },
+    {
+      "name": "Student Certificates",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/student/certificates"
+      }
+    },
+    {
+      "name": "Audit Logs",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/admin/audit-logs"
+      }
+    }
+  ]
+}
