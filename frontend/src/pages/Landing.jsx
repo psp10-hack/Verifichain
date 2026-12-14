@@ -28,7 +28,7 @@ export default function Landing() {
           <li>Employers scan the QR code or enter the certificate ID on the public portal.</li>
         </ol>
         <p className="muted small">
-          Demo credentials are listed in the project README (development only).
+          Demo credentials are in the README. For viva: open <Link to="/demo">Demo lab</Link> with MongoDB Compass.
         </p>
       </div>
     </section>

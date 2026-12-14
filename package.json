@@ -8,7 +8,8 @@
     "dev:web": "npm run dev --prefix frontend",
     "dev": "npx concurrently -n api,web -c blue,green \"npm run dev:api\" \"npm run dev:web\"",
     "test": "npm test --prefix backend",
-    "seed": "npm run seed --prefix backend"
+    "seed": "npm run seed --prefix backend",
+    "demo:api": "bash scripts/demo-api.sh"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

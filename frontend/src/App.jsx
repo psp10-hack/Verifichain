@@ -9,6 +9,7 @@ import Register from './pages/Register';
 import Verify from './pages/Verify';
 import Profile from './pages/Profile';
 import NotFound from './pages/NotFound';
+import DemoLab from './pages/DemoLab';
 
 import AdminDashboard from './pages/admin/AdminDashboard';
 import Institutions from './pages/admin/Institutions';
@@ -65,6 +66,7 @@ export default function App() {
             <Route path="register" element={<Register />} />
             <Route path="verify" element={<Verify />} />
             <Route path="verify/:certificateId" element={<Verify />} />
+            <Route path="demo" element={<DemoLab />} />
           </Route>
 
           <Route path="dashboard" element={<DashboardRedirect />} />
