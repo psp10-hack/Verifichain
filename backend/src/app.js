@@ -19,7 +19,16 @@ export function createApp() {
   app.use(helmet());
   app.use(
     cors({
-      origin: env.corsOrigin,
+      origin(origin, callback) {
+        if (!origin) return callback(null, true);
+        const allowed = new Set([
+          env.corsOrigin,
+          'http://localhost:43123',
+          'http://127.0.0.1:43123',
+        ]);
+        if (allowed.has(origin)) return callback(null, true);
+        return callback(null, false);
+      },
       credentials: true,
     })
   );
@@ -27,8 +36,25 @@ export function createApp() {
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
 
-  app.get('/api/health', (_req, res) => {
-    res.json({ success: true, data: { status: 'ok', service: 'verifichain-api' } });
+  app.get('/', (_req, res) => {
+    res.json({
+      success: true,
+      data: {
+        service: 'verifichain-api',
+        hint: 'Open the web app at http://localhost:43123 — API routes are under /api/*',
+      },
+    });
+  });
+
+  app.get('/api/health', async (_req, res) => {
+    const data = { status: 'ok', service: 'verifichain-api' };
+    if (env.nodeEnv === 'development') {
+      const { User } = await import('./models/User.js');
+      data.usersInDatabase = await User.countDocuments();
+      data.demoLogin =
+        'admin@verifichain.demo / ChangeMe!123 (run npm run seed if usersInDatabase is 0)';
+    }
+    res.json({ success: true, data });
   });
 
   app.use('/api/auth', authRoutes);

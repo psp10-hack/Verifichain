@@ -9,6 +9,11 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
+  if (!token && !sessionStorage.getItem('vc_token')) {
+      setUser(null);
+      setLoading(false);
+      return;
+    }
     try {
       const data = await api('/auth/me', { token: token || undefined });
       setUser(data.data);
