@@ -30,17 +30,20 @@ See **`docs/PLUGINS_SETUP.md`** — connect MongoDB for VS Code to `mongodb://12
 
 ## Quick start
 
-```bash
-# Terminal 1 — API
-cd backend
-cp .env.example .env   # or use the dev defaults already documented
-npm install
-npm start              # http://127.0.0.1:43124
+From the **project folder only** (e.g. `cd ~/Documents/verifichain` — one path, no extra words on the same line):
 
-# Terminal 2 — UI
-cd frontend
-npm install
-npm run dev            # http://127.0.0.1:43123
+```bash
+git pull
+npm run setup          # installs backend + frontend (multer, pdf-parse, etc.)
+npm run repair-hashes  # once after pull — fixes verify/download for existing certs
+npm run dev            # API :43124 + UI :43123
+```
+
+Or two terminals:
+
+```bash
+cd backend && npm install && npm start    # http://127.0.0.1:43124
+cd frontend && npm install && npm run dev # http://127.0.0.1:43123
 ```
 
 On first startup with `SEED_ON_START=true`, demo users and sample certificates are created automatically.
