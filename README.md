@@ -55,13 +55,15 @@ On first startup with `SEED_ON_START=true`, demo users and sample certificates a
 
 Change all passwords before any real deployment.
 
+**Full role matrix** (verify, upload PDF, issue, revoke, download): see [`docs/ROLES_AND_CREDENTIALS.md`](docs/ROLES_AND_CREDENTIALS.md).
+
 ### Sample certificate IDs (after seed)
 
 - **VALID:** `VC-DEMO-VALID-001`
 - **REVOKED:** `VC-DEMO-REVOKED-001`
 - **EXPIRED:** `VC-DEMO-EXPIRED-001`
 
-Public verification: open the app → **Verify** → enter an ID, or visit `/verify/VC-DEMO-VALID-001`.
+Public verification: open the app → **Verify** → enter an ID, upload a PDF/image, or visit `/verify/VC-DEMO-VALID-001`. Each certificate QR encodes **only its unique ID** (e.g. `VC-…`); scan with a phone and paste that ID on Verify.
 
 ## Database seeding
 

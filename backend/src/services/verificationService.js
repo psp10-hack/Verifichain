@@ -1,4 +1,4 @@
-import { computeIntegrityHash } from './cryptoService.js';
+import { integrityHashMatches } from './cryptoService.js';
 import { Institution } from '../models/Institution.js';
 
 export const OUTCOMES = {
@@ -18,22 +18,7 @@ export async function evaluateCertificate(certificate) {
     return { outcome: OUTCOMES.NOT_FOUND, message: 'No certificate matches this ID.' };
   }
 
-  const recomputed = computeIntegrityHash({
-    certificateId: certificate.certificateId,
-    recipientName: certificate.recipientName,
-    recipientEmail: certificate.recipientEmail,
-    institutionId: certificate.institutionId._id || certificate.institutionId,
-    title: certificate.title,
-    description: certificate.description,
-    courseInfo: certificate.courseInfo,
-    eventCourse: certificate.eventCourse || certificate.courseInfo,
-    mobile: certificate.mobile || '',
-    fontStyle: certificate.fontStyle || '',
-    issueDate: certificate.issueDate,
-    expiryDate: certificate.expiryDate,
-  });
-
-  if (recomputed !== certificate.integrityHash) {
+  if (!integrityHashMatches(certificate)) {
     return {
       outcome: OUTCOMES.TAMPERED,
       message: 'Certificate data fails integrity verification.',

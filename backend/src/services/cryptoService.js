@@ -30,6 +30,37 @@ export function computeIntegrityHash(fields) {
   return crypto.createHash('sha256').update(canonical, 'utf8').digest('hex');
 }
 
+/** Fields used for integrity hash — must match issuance (`issuerController`). */
+export function certificateFieldsForHash(certificate) {
+  const institutionId = certificate.institutionId?._id || certificate.institutionId;
+  return {
+    certificateId: certificate.certificateId,
+    recipientName: certificate.recipientName,
+    recipientEmail: certificate.recipientEmail,
+    institutionId,
+    title: certificate.title,
+    description: certificate.description || '',
+    courseInfo: certificate.courseInfo || certificate.eventCourse || '',
+    eventCourse: certificate.eventCourse || certificate.courseInfo || '',
+    mobile: certificate.mobile || '',
+    fontStyle: certificate.fontStyle || '',
+    issueDate: certificate.issueDate,
+    expiryDate: certificate.expiryDate,
+  };
+}
+
+/**
+ * True if stored hash matches canonical data (includes legacy fontStyle='' seeds).
+ */
+export function integrityHashMatches(certificate) {
+  const fields = certificateFieldsForHash(certificate);
+  if (computeIntegrityHash(fields) === certificate.integrityHash) return true;
+  if (fields.fontStyle === 'Playfair Display') {
+    if (computeIntegrityHash({ ...fields, fontStyle: '' }) === certificate.integrityHash) return true;
+  }
+  return false;
+}
+
 /** Optional HMAC for signed verification tokens; secret stays server-side only. */
 export function signVerificationToken(certificateId) {
   return crypto.createHmac('sha256', env.hmacSecret).update(certificateId).digest('hex');

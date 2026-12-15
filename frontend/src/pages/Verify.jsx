@@ -11,6 +11,7 @@ export default function Verify() {
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
+  const [downloadError, setDownloadError] = useState('');
 
   useEffect(() => {
     if (paramId) runVerify(paramId);
@@ -52,7 +53,13 @@ export default function Verify() {
         body: form,
         credentials: 'include',
       });
-      const data = await res.json();
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error(res.ok ? 'Invalid server response' : text || `Upload failed (${res.status})`);
+      }
       if (!res.ok) throw new Error(data.message || 'Upload failed');
       if (data.data.extractedCertificateId) {
         setCertificateId(data.data.extractedCertificateId);
@@ -66,8 +73,14 @@ export default function Verify() {
     }
   };
 
-  const downloadPdf = (id) =>
-    downloadWithAuth(`/verify/${encodeURIComponent(id)}/pdf`, null, `${id}.pdf`);
+  const downloadPdf = async (id) => {
+    setDownloadError('');
+    try {
+      await downloadWithAuth(`/verify/${encodeURIComponent(id)}/pdf`, null, `${id}.pdf`);
+    } catch (err) {
+      setDownloadError(err.message || 'Could not download PDF');
+    }
+  };
 
   const isValid = result?.outcome === 'VALID';
   const idForDownload = result?.certificate?.certificateId || certificateId;
@@ -98,6 +111,7 @@ export default function Verify() {
       )}
 
       {error && <p className="alert alert-error">{error}</p>}
+      {downloadError && <p className="alert alert-error">{downloadError}</p>}
 
       {result && (
         <motionVerifyResult isValid={isValid} result={result} onDownload={() => downloadPdf(idForDownload)} />

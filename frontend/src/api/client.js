@@ -34,13 +34,16 @@ export async function downloadWithAuth(path, token, filename) {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.message || 'Download failed');
+    throw new Error(err.message || `Download failed (${res.status})`);
   }
   const blob = await res.blob();
+  if (!blob.size) throw new Error('Download returned an empty file');
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = filename;
+  a.download = filename || 'certificate.pdf';
+  document.body.appendChild(a);
   a.click();
+  a.remove();
   URL.revokeObjectURL(url);
 }

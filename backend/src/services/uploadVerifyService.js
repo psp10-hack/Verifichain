@@ -45,8 +45,16 @@ function isPngOrJpeg(buf) {
 
 async function decodeQrFromImage(buffer) {
   const image = await Jimp.read(buffer);
-  const { data, width, height } = image.bitmap;
-  const rgba = new Uint8ClampedArray(data);
+  const { width, height } = image.bitmap;
+  const rgba = new Uint8ClampedArray(width * height * 4);
+  image.scan(0, 0, width, height, function scan(x, y, idx) {
+    const p = y * width + x;
+    const o = p * 4;
+    rgba[o] = this.bitmap.data[idx + 0];
+    rgba[o + 1] = this.bitmap.data[idx + 1];
+    rgba[o + 2] = this.bitmap.data[idx + 2];
+    rgba[o + 3] = 255;
+  });
   const code = jsQR(rgba, width, height);
   return code?.data || null;
 }

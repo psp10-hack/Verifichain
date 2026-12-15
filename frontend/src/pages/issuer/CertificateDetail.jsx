@@ -13,6 +13,7 @@ export default function IssuerCertificateDetail() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [revoking, setRevoking] = useState(false);
+  const [downloadError, setDownloadError] = useState('');
 
   const load = () =>
     api(`/issuer/certificates/${encodeURIComponent(certificateId)}`, { token }).then((d) => setPayload(d.data));
@@ -41,8 +42,14 @@ export default function IssuerCertificateDetail() {
     }
   };
 
-  const download = () =>
-    downloadWithAuth(`/verify/${encodeURIComponent(certificateId)}/pdf`, null, `${certificateId}.pdf`);
+  const download = async () => {
+    setDownloadError('');
+    try {
+      await downloadWithAuth(`/verify/${encodeURIComponent(certificateId)}/pdf`, null, `${certificateId}.pdf`);
+    } catch (err) {
+      setDownloadError(err.message || 'Could not download PDF');
+    }
+  };
 
   if (error && !payload) return <p className="alert alert-error">{error}</p>;
   if (!payload) return <p className="muted">Loading certificate…</p>;
@@ -63,6 +70,7 @@ export default function IssuerCertificateDetail() {
 
       {message && <p className="alert alert-success">{message}</p>}
       {error && <p className="alert alert-error">{error}</p>}
+      {downloadError && <p className="alert alert-error">{downloadError}</p>}
 
       <section className="issuer-cert-preview-section">
         <h3 className="subsection-title">Certificate preview</h3>
