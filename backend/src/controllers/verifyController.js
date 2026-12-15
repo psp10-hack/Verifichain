@@ -1,6 +1,6 @@
 import { Certificate } from '../models/Certificate.js';
 import { evaluateCertificate, publicCertificateView } from '../services/verificationService.js';
-import { generateQrDataUrl, verificationUrl } from '../services/qrService.js';
+import { generateQrDataUrl, generateQrPngBuffer, verificationUrl } from '../services/qrService.js';
 import { buildCertificatePdf } from '../services/pdfService.js';
 import { extractCertificateIdFromUpload } from '../services/uploadVerifyService.js';
 import { logAudit } from '../services/auditService.js';
@@ -63,6 +63,23 @@ export async function verifyUpload(req, res, next) {
     });
   } catch (err) {
     return fail(res, err.message || 'Upload verification failed', 400);
+  }
+}
+
+export async function downloadQrPng(req, res, next) {
+  try {
+    const certificateId = req.params.certificateId?.trim().toUpperCase();
+    const certificate = await Certificate.findOne({ certificateId });
+    if (!certificate) {
+      return fail(res, 'Certificate not found', 404);
+    }
+    const png = await generateQrPngBuffer(certificateId);
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.setHeader('Content-Disposition', `inline; filename="${certificateId}-qr.png"`);
+    return res.send(png);
+  } catch (err) {
+    next(err);
   }
 }
 

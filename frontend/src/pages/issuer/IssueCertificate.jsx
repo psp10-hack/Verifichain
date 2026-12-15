@@ -182,7 +182,10 @@ function IssueSuccess({ cert, qr, verifyUrl, onList }) {
     <div className="issue-page">
       <div className="issue-hero">
         <h1>Certificate issued successfully</h1>
-        <p>ID: {cert.certificateId}</p>
+        <p className="issued-id-banner">
+          Unique certificate ID: <strong>{cert.certificateId}</strong>
+        </p>
+        <p className="muted small">Scan the QR — your phone will show this same ID.</p>
       </div>
       <CertificatePreview
         recipientName={cert.recipientName}

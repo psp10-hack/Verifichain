@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import multer from 'multer';
-import { verifyPublic, verifyUpload, downloadPublicPdf } from '../controllers/verifyController.js';
+import { verifyPublic, verifyUpload, downloadPublicPdf, downloadQrPng } from '../controllers/verifyController.js';
 import { verifyLimiter } from '../middleware/rateLimit.js';
 import { certificateUpload } from '../middleware/upload.js';
 import { fail } from '../utils/apiResponse.js';
@@ -18,6 +18,7 @@ function handleCertificateUpload(req, res, next) {
 }
 
 router.post('/upload', verifyLimiter, handleCertificateUpload, verifyUpload);
+router.get('/:certificateId/qr.png', verifyLimiter, downloadQrPng);
 router.get('/:certificateId/pdf', verifyLimiter, downloadPublicPdf);
 router.get('/:certificateId', verifyLimiter, verifyPublic);
 

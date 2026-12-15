@@ -15,7 +15,21 @@ export function qrPayload(certificateId) {
   return String(certificateId).trim().toUpperCase();
 }
 
+const QR_OPTIONS = {
+  errorCorrectionLevel: 'H',
+  margin: 2,
+  width: 512,
+};
+
 export async function generateQrDataUrl(certificateId) {
   const payload = qrPayload(certificateId);
-  return QRCode.toDataURL(payload, { margin: 1, width: 220, errorCorrectionLevel: 'M' });
+  if (!payload) throw new Error('Certificate ID is required for QR');
+  return QRCode.toDataURL(payload, QR_OPTIONS);
+}
+
+/** PNG buffer for PDF embed and GET /qr.png (phones scan the certificate ID text). */
+export async function generateQrPngBuffer(certificateId) {
+  const payload = qrPayload(certificateId);
+  if (!payload) throw new Error('Certificate ID is required for QR');
+  return QRCode.toBuffer(payload, { type: 'png', ...QR_OPTIONS });
 }

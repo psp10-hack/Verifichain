@@ -726,12 +726,16 @@ td {
   z-index: 2;
 }
 
-.cert-qr-block img {
-  width: 80px;
-  height: 80px;
+.cert-qr-block img,
+.cert-qr-image {
+  width: 128px;
+  height: 128px;
+  object-fit: contain;
+  background: #fff;
   border: 4px solid #fff;
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  image-rendering: pixelated;
 }
 
 .cert-qr-block span {
@@ -743,11 +747,19 @@ td {
 
 .cert-qr-id {
   display: block;
-  font-size: 0.5rem;
+  font-size: 0.55rem;
   font-weight: 600;
   word-break: break-all;
-  max-width: 90px;
-  margin: 0.2rem auto 0;
+  max-width: 130px;
+  margin: 0.35rem auto 0;
+  color: #0f172a;
+}
+
+.cert-scan-id-hint {
+  margin-top: 0.75rem;
+  font-size: 0.95rem;
+  color: #065f46;
+  text-align: center;
 }
 
 .cert-verify-hint {
@@ -764,12 +776,16 @@ td {
 }
 
 .cert-qr-placeholder {
-  width: 80px;
-  height: 80px;
+  width: 128px;
+  height: 128px;
   background: #f1f5f9;
   display: grid;
   place-items: center;
   border-radius: 8px;
+  font-size: 0.65rem;
+  color: #64748b;
+  text-align: center;
+  padding: 0.25rem;
 }
 
 .cert-preview-compact .cert-preview-frame {
