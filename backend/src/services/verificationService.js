@@ -68,6 +68,7 @@ export function publicCertificateView(certificate) {
     expiryDate: certificate.expiryDate,
     institutionName: inst?.name || 'Unknown institution',
     status: certificate.status,
+    revocationReason: certificate.revocationReason || '',
     fontStyle: certificate.fontStyle,
   };
 }

@@ -6,7 +6,7 @@ import { extractCertificateIdFromUpload } from '../services/uploadVerifyService.
 import { logAudit } from '../services/auditService.js';
 import { ok, fail } from '../utils/apiResponse.js';
 
-async function buildVerifyPayload(certificate, certificateId, ipAddress) {
+async function buildVerifyPayload(certificate, certificateId, ipAddress, { fromUpload = false } = {}) {
   const evaluation = await evaluateCertificate(certificate);
   const view = certificate ? publicCertificateView(certificate) : null;
   let qrCodeDataUrl = null;
@@ -19,7 +19,8 @@ async function buildVerifyPayload(certificate, certificateId, ipAddress) {
     certificate: view,
     qrCodeDataUrl,
     verifyUrl: certificate ? verificationUrl(certificate.certificateId) : null,
-    extractedCertificateId: certificateId || null,
+    fromUpload,
+    ...(fromUpload && certificateId ? { extractedCertificateId: certificateId } : {}),
   };
 
   await logAudit({
@@ -56,7 +57,7 @@ export async function verifyUpload(req, res, next) {
       'institutionId',
       'name status'
     );
-    const payload = await buildVerifyPayload(certificate, certificateId, req.ip);
+    const payload = await buildVerifyPayload(certificate, certificateId, req.ip, { fromUpload: true });
     return ok(res, {
       ...payload,
       message: payload.message || `Extracted certificate ID: ${certificateId}`,

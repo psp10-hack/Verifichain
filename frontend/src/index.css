@@ -840,10 +840,59 @@ td {
   margin-bottom: 0.35rem;
 }
 
+.verify-section {
+  margin-bottom: 0;
+}
+
+.verify-section-title {
+  font-size: 1.05rem;
+  margin: 0 0 0.75rem;
+  color: var(--navy);
+}
+
+.verify-or-divider {
+  text-align: center;
+  font-weight: 700;
+  color: #94a3b8;
+  margin: 1rem 0;
+}
+
+.verify-upload-zone {
+  border: 2px dashed #93c5fd;
+  background: #f8fafc;
+  padding: 1.25rem;
+}
+
+.verify-file-input-native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.verify-file-label {
+  display: inline-block;
+  margin-top: 0.75rem;
+  cursor: pointer;
+}
+
+.verify-file-hint {
+  margin-top: 0.5rem;
+}
+
+.alert-info {
+  background: #eff6ff;
+  border: 1px solid #93c5fd;
+  color: #1e40af;
+}
+
 .credential-verify-form {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
-  margin: 1.5rem 0;
+  margin: 0;
 }
 
 .credential-verify-form input {
@@ -1027,6 +1076,18 @@ td {
   background: #fef2f2;
   border: 1px solid #fecaca;
   color: #991b1b;
+}
+
+.credential-status.revoked {
+  background: #fef2f2;
+  border: 2px solid #f87171;
+  color: #7f1d1d;
+}
+
+.credential-status.expired {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #92400e;
 }
 
 .status-icon {
