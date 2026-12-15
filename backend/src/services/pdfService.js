@@ -40,12 +40,18 @@ export async function buildCertificatePdf({ certificate, institutionName }) {
     if (certificate.expiryDate) {
       doc.text(`Expiry date: ${formatDisplayDate(certificate.expiryDate)}`);
     }
-    doc.text(`Certificate ID: ${certificate.certificateId}`);
+    const certId = certificate.certificateId;
+    doc.text(`Certificate ID: ${certId}`);
+    doc.fontSize(10).fillColor('#111').text(`CERTIFICATE-ID:${certId}`, { oblique: false });
 
     const verifyUrl = verificationUrl(certificate.certificateId);
-    const certId = certificate.certificateId;
-    doc.fontSize(10).fillColor('#111').text(`Certificate ID: ${certId}`, 80, doc.page.height - 120);
-    doc.fontSize(8).fillColor('#666').text('Scan QR — your phone will show this certificate ID. Paste it on the verify page.', 80);
+    doc.fontSize(10).fillColor('#111').text(`Certificate ID: ${certId}`, 80, doc.page.height - 135);
+    doc.fontSize(9).fillColor('#333').text(`CERTIFICATE-ID:${certId}`, 80);
+    doc.fontSize(8).fillColor('#666').text(
+      'Verify: upload this PDF on the VerifiChain Verify page, or enter the certificate ID above.',
+      80
+    );
+    doc.fontSize(8).text('Scan QR — phone shows certificate ID or verify link.', 80);
     doc.fontSize(7).fillColor('#888').text(`Web verify (optional): ${verifyUrl}`, { link: verifyUrl });
 
     generateQrPngBuffer(certId)

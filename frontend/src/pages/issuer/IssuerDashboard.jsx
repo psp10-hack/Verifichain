@@ -95,6 +95,7 @@ function motionRecentTable({ recent, setPreviewCert }) {
             <th>Recipient</th>
             <th>Date</th>
             <th>Status</th>
+            <th></th>
           </tr>
         </thead>
         <tbody>
@@ -109,6 +110,9 @@ function motionRecentTable({ recent, setPreviewCert }) {
               <td>{new Date(c.issueDate).toLocaleDateString()}</td>
               <td>
                 <span className={`badge badge-${c.status}`}>{c.status}</span>
+              </td>
+              <td onClick={(e) => e.stopPropagation()}>
+                <DownloadCertificateButton certificateId={c.certificateId} role="issuer" className="link-btn" label="PDF" />
               </td>
             </tr>
           ))}

@@ -190,7 +190,9 @@ function IssueSuccess({ cert, qr, verifyUrl, onList }) {
 
       <div className="issue-export-card card">
         <h2 className="issue-export-title">Export issued certificate</h2>
-        <p className="muted small">Save a PDF copy to share or print.</p>
+        <p className="muted small">
+          Save the PDF, then open the public <Link to="/verify">Verify</Link> page and use <strong>Upload PDF or image</strong> to check it.
+        </p>
         <div className="actions-row center">
           <DownloadCertificateButton certificateId={cert.certificateId} role="issuer" className="btn btn-primary" label="Download PDF" />
           <button type="button" className="btn btn-secondary" onClick={onList}>

@@ -62,6 +62,15 @@ export default function IssuerCertificateDetail() {
       {message && <p className="alert alert-success">{message}</p>}
       {error && <p className="alert alert-error">{error}</p>}
 
+      <div className="issue-export-card card">
+        <h2 className="issue-export-title">Download PDF</h2>
+        <p className="muted small">
+          Save this certificate, then on the public <Link to="/verify">Verify</Link> page use <strong>Upload PDF or image</strong>{' '}
+          (section 2) to confirm it is authentic.
+        </p>
+        <motionExportActions certificateId={certificateId} />
+      </div>
+
       <section className="issuer-cert-preview-section">
         <h3 className="subsection-title">Certificate preview</h3>
         <CertificatePreview
@@ -144,15 +153,23 @@ function Detail({ label, value, mono }) {
   );
 }
 
+function motionExportActions({ certificateId }) {
+  return (
+    <div className="actions-row center">
+      <DownloadCertificateButton certificateId={certificateId} role="issuer" className="btn btn-primary" label="Download PDF" />
+      <Link to="/verify" className="btn btn-secondary">
+        Go to Verify page
+      </Link>
+      <Link to={`/verify/${encodeURIComponent(certificateId)}`} className="btn btn-secondary">
+        Verify this ID
+      </Link>
+    </div>
+  );
+}
+
 function motionActions({ cert, reason, setReason, revoke, revoking, certificateId }) {
   return (
     <>
-      <div className="actions-row">
-        <DownloadCertificateButton certificateId={certificateId} role="issuer" className="btn btn-primary" />
-        <Link to={`/verify/${encodeURIComponent(certificateId)}`} className="btn btn-secondary">
-          Open verification page
-        </Link>
-      </div>
       {cert.status !== 'revoked' ? (
         <>
           <h3>Revoke certificate</h3>
