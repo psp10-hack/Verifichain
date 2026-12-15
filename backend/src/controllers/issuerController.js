@@ -1,5 +1,7 @@
+import bcrypt from 'bcryptjs';
 import { Certificate } from '../models/Certificate.js';
 import { Institution } from '../models/Institution.js';
+import { User } from '../models/User.js';
 import { generateCertificateId } from '../utils/certificateId.js';
 import { computeIntegrityHash } from '../services/cryptoService.js';
 import { generateQrDataUrl, verificationUrl } from '../services/qrService.js';
@@ -17,6 +19,18 @@ async function ensureApprovedIssuer(req, res) {
   const institution = await Institution.findById(req.user.institutionId);
   if (!institution || institution.status !== 'approved') {
     fail(res, 'Your institution is not approved for issuance', 403);
+    return null;
+  }
+  if (req.user.issuerApprovalStatus === 'pending') {
+    fail(res, 'Your issuer account is awaiting administrator approval', 403);
+    return null;
+  }
+  if (req.user.issuerApprovalStatus === 'rejected') {
+    fail(res, 'Your issuer account was rejected', 403);
+    return null;
+  }
+  if (!req.user.isActive) {
+    fail(res, 'Account is deactivated', 403);
     return null;
   }
   return institution;
@@ -255,6 +269,77 @@ export async function downloadPdf(req, res, next) {
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="${certificate.certificateId}.pdf"`);
     return res.send(pdf);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function listTeamIssuers(req, res, next) {
+  try {
+    const institution = await ensureApprovedIssuer(req, res);
+    if (!institution) return undefined;
+
+    const team = await User.find({ institutionId: institution._id, role: 'issuer' })
+      .select('-passwordHash')
+      .sort({ createdAt: -1 });
+    return ok(res, team);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function requestTeamIssuer(req, res, next) {
+  try {
+    const institution = await ensureApprovedIssuer(req, res);
+    if (!institution) return undefined;
+
+    const { email, password, fullName, jobTitle } = req.body;
+    if (!email || !password || !fullName) {
+      return fail(res, 'Email, password, and full name are required');
+    }
+    if (password.length < 8) {
+      return fail(res, 'Password must be at least 8 characters');
+    }
+
+    const loginEmail = email.toLowerCase().trim();
+    const existing = await User.findOne({ email: loginEmail });
+    if (existing) return fail(res, 'Email already in use', 409);
+
+    const passwordHash = await bcrypt.hash(password, 12);
+    const user = await User.create({
+      email: loginEmail,
+      passwordHash,
+      fullName,
+      role: 'issuer',
+      institutionId: institution._id,
+      jobTitle: jobTitle || 'Certificate Issuer',
+      isActive: false,
+      issuerApprovalStatus: 'pending',
+    });
+
+    await logAudit({
+      userId: req.user._id,
+      action: 'ISSUER_REGISTRATION_REQUEST',
+      institutionId: institution._id,
+      details: {
+        issuerEmail: loginEmail,
+        fullName,
+        jobTitle: user.jobTitle,
+        requestedBy: req.user.email,
+      },
+      ipAddress: req.ip,
+    });
+
+    return ok(
+      res,
+      {
+        message: 'New issuer submitted for administrator approval. They can sign in after approval.',
+        id: user._id,
+        email: user.email,
+        issuerApprovalStatus: user.issuerApprovalStatus,
+      },
+      201
+    );
   } catch (err) {
     next(err);
   }

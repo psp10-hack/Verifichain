@@ -1,35 +1,80 @@
+import bcrypt from 'bcryptjs';
 import { Institution } from '../models/Institution.js';
+import { User } from '../models/User.js';
 import { logAudit } from '../services/auditService.js';
 import { ok, fail } from '../utils/apiResponse.js';
 
-/** Public institution self-registration (pending admin approval). */
+/**
+ * Public: institution + primary issuer account (home page).
+ * Institution stays pending until admin approves; issuer cannot log in until then.
+ */
 export async function publicRegisterInstitution(req, res, next) {
   try {
-    const { name, contactEmail, registrationNumber, address, website } = req.body;
-    if (!name || !contactEmail) {
-      return fail(res, 'Institution name and contact email are required');
+    const {
+      name,
+      contactEmail,
+      registrationNumber,
+      address,
+      website,
+      fullName,
+      email,
+      password,
+      jobTitle,
+    } = req.body;
+
+    const loginEmail = (email || contactEmail || '').toLowerCase().trim();
+    if (!name || !contactEmail || !fullName || !loginEmail || !password) {
+      return fail(
+        res,
+        'Institution name, contact email, your full name, login email, and password are required'
+      );
+    }
+    if (password.length < 8) {
+      return fail(res, 'Password must be at least 8 characters');
+    }
+
+    const existingUser = await User.findOne({ email: loginEmail });
+    if (existingUser) {
+      return fail(res, 'An account with this email already exists', 409);
     }
 
     const institution = await Institution.create({
       name,
-      contactEmail,
+      contactEmail: contactEmail.toLowerCase().trim(),
       registrationNumber: registrationNumber || '',
       address: address || '',
       website: website || '',
       status: 'pending',
     });
 
+    const passwordHash = await bcrypt.hash(password, 12);
+    const user = await User.create({
+      email: loginEmail,
+      passwordHash,
+      fullName,
+      role: 'issuer',
+      institutionId: institution._id,
+      isActive: false,
+      issuerApprovalStatus: 'pending',
+      jobTitle: jobTitle || 'Institution primary contact',
+    });
+
+    institution.registeredByUserId = user._id;
+    await institution.save();
+
     await logAudit({
+      userId: user._id,
       action: 'INSTITUTION_REGISTRATION_REQUEST',
       institutionId: institution._id,
-      details: { name, contactEmail },
+      details: { name, contactEmail: institution.contactEmail, issuerEmail: loginEmail },
       ipAddress: req.ip,
     });
 
     return ok(
       res,
       {
-        message: 'Registration submitted. A platform administrator must approve your institution.',
+        message:
+          'Registration submitted. After admin approves your institution, sign in as an issuer with your email and password.',
         institutionId: institution._id,
         status: institution.status,
       },

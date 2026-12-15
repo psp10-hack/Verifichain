@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { User } from '../models/User.js';
+import { Institution } from '../models/Institution.js';
 import { signToken } from '../middleware/auth.js';
 import { logAudit } from '../services/auditService.js';
 import { ok, fail } from '../utils/apiResponse.js';
@@ -75,7 +76,12 @@ export async function login(req, res, next) {
       return fail(res, 'Invalid email or password', 401);
     }
 
-    if (!user.isActive) {
+    if (user.role === 'issuer') {
+      const issuerGate = await issuerLoginAllowed(user);
+      if (!issuerGate.ok) {
+        return fail(res, issuerGate.message, 403);
+      }
+    } else if (!user.isActive) {
       return fail(res, 'Account is deactivated', 403);
     }
 
@@ -119,6 +125,35 @@ export async function me(req, res) {
     phone: u.phone,
     jobTitle: u.jobTitle,
   });
+}
+
+async function issuerLoginAllowed(user) {
+  if (user.role !== 'issuer') {
+    return user.isActive ? { ok: true } : { ok: false, message: 'Account is deactivated' };
+  }
+  if (!user.institutionId) {
+    return { ok: false, message: 'Issuer is not linked to an institution' };
+  }
+  const institution = await Institution.findById(user.institutionId);
+  if (!institution || institution.status !== 'approved') {
+    return {
+      ok: false,
+      message: 'Your institution is awaiting administrator approval. Try again after approval.',
+    };
+  }
+  if (user.issuerApprovalStatus === 'pending') {
+    return {
+      ok: false,
+      message: 'Your issuer account is awaiting administrator approval.',
+    };
+  }
+  if (user.issuerApprovalStatus === 'rejected') {
+    return { ok: false, message: 'Your issuer application was rejected. Contact the platform admin.' };
+  }
+  if (!user.isActive) {
+    return { ok: false, message: 'Account is deactivated' };
+  }
+  return { ok: true };
 }
 
 export async function updateProfile(req, res, next) {

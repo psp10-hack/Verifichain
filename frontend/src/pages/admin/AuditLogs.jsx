@@ -4,9 +4,12 @@ import { useAuth } from '../../context/AuthContext';
 
 const ACTION_HINTS = [
   'VERIFICATION_REQUEST',
+  'INSTITUTION_REGISTRATION_REQUEST',
+  'ISSUER_REGISTRATION_REQUEST',
   'CERTIFICATE_ISSUED',
   'CERTIFICATE_REVOKED',
   'INSTITUTION_APPROVED',
+  'ISSUER_APPROVED',
   'CERTIFICATE_DOWNLOAD',
 ];
 
@@ -15,13 +18,18 @@ export default function AuditLogs() {
   const [items, setItems] = useState([]);
   const [q, setQ] = useState('');
   const [action, setAction] = useState('');
+  const [view, setView] = useState('');
   const [error, setError] = useState('');
 
-  const load = () => {
+  const load = (overrides = {}) => {
     const params = new URLSearchParams();
     params.set('limit', '200');
-    if (q.trim()) params.set('q', q.trim());
-    if (action.trim()) params.set('action', action.trim());
+    const searchQ = overrides.q !== undefined ? overrides.q : q;
+    const actionFilter = overrides.action !== undefined ? overrides.action : action;
+    const viewFilter = overrides.view !== undefined ? overrides.view : view;
+    if (searchQ.trim()) params.set('q', searchQ.trim());
+    if (viewFilter) params.set('view', viewFilter);
+    else if (actionFilter.trim()) params.set('action', actionFilter.trim());
     return api(`/admin/audit-logs?${params.toString()}`, { token })
       .then((d) => setItems(d.data))
       .catch((e) => setError(e.message));
@@ -30,6 +38,23 @@ export default function AuditLogs() {
   useEffect(() => {
     load();
   }, [token]);
+
+  const applyPreset = (preset) => {
+    if (preset === 'pending') {
+      setAction('');
+      setView('pending');
+      load({ action: '', view: 'pending' });
+    } else if (preset === 'verification') {
+      setView('');
+      setAction('verification_request');
+      load({ view: '', action: 'verification_request' });
+    } else {
+      setView('');
+      setAction('');
+      setQ('');
+      load({ view: '', action: '', q: '' });
+    }
+  };
 
   return (
     <div className="page-block">
@@ -43,14 +68,18 @@ export default function AuditLogs() {
         className="toolbar card admin-cert-toolbar"
         onSubmit={(e) => {
           e.preventDefault();
+          setView('');
           load();
         }}
       >
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search certificate ID, action, IP…" />
         <input
           value={action}
-          onChange={(e) => setAction(e.target.value)}
-          placeholder="Filter by action"
+          onChange={(e) => {
+            setAction(e.target.value);
+            setView('');
+          }}
+          placeholder="Filter by action (e.g. verification_request)"
           list="audit-action-suggestions"
         />
         <datalist id="audit-action-suggestions">
@@ -62,6 +91,18 @@ export default function AuditLogs() {
           Apply filters
         </button>
       </form>
+
+      <div className="actions-row audit-presets">
+        <button type="button" className="btn btn-secondary btn-sm" onClick={() => applyPreset('pending')}>
+          Pending approvals
+        </button>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={() => applyPreset('verification')}>
+          Verifications
+        </button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => applyPreset('clear')}>
+          Clear filters
+        </button>
+      </div>
 
       <motionTable items={items} />
     </div>

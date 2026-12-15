@@ -7,6 +7,8 @@ import {
   getCertificate,
   revokeCertificate,
   downloadPdf,
+  listTeamIssuers,
+  requestTeamIssuer,
 } from '../controllers/issuerController.js';
 import { authenticate, requireRoles } from '../middleware/auth.js';
 
@@ -21,5 +23,7 @@ router.get('/certificates', listInstitutionCertificates);
 router.get('/certificates/:certificateId', getCertificate);
 router.post('/certificates/:certificateId/revoke', revokeCertificate);
 router.get('/certificates/:certificateId/pdf', downloadPdf);
+router.get('/team-issuers', listTeamIssuers);
+router.post('/team-issuers', requestTeamIssuer);
 
 export default router;

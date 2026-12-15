@@ -21,6 +21,7 @@ import IssuerDashboard from './pages/issuer/IssuerDashboard';
 import IssueCertificate from './pages/issuer/IssueCertificate';
 import IssuerCertificates from './pages/issuer/IssuerCertificates';
 import IssuerCertificateDetail from './pages/issuer/CertificateDetail';
+import IssuerTeam from './pages/issuer/IssuerTeam';
 
 import StudentDashboard from './pages/student/StudentDashboard';
 import StudentCertificateDetail from './pages/student/StudentCertificateDetail';
@@ -38,6 +39,7 @@ const issuerLinks = [
   { to: '/issuer', label: 'Dashboard', end: true },
   { to: '/issuer/issue', label: 'Issue certificate' },
   { to: '/issuer/certificates', label: 'Certificates' },
+  { to: '/issuer/team', label: 'Issuer team' },
   { to: '/issuer/profile', label: 'Profile' },
 ];
 
@@ -98,6 +100,7 @@ export default function App() {
             <Route index element={<IssuerDashboard />} />
             <Route path="issue" element={<IssueCertificate />} />
             <Route path="certificates" element={<IssuerCertificates />} />
+            <Route path="team" element={<IssuerTeam />} />
             <Route path="certificates/:certificateId" element={<IssuerCertificateDetail />} />
             <Route path="profile" element={<Profile />} />
           </Route>

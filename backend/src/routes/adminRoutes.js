@@ -6,6 +6,8 @@ import {
   updateInstitutionStatus,
   createIssuer,
   listIssuers,
+  listPendingIssuers,
+  updateIssuerApproval,
   listUsers,
   setUserActive,
   listAllCertificates,
@@ -24,7 +26,9 @@ router.get('/institutions', listInstitutions);
 router.post('/institutions', registerInstitution);
 router.patch('/institutions/:id/status', updateInstitutionStatus);
 router.post('/issuers', createIssuer);
+router.get('/issuers/pending', listPendingIssuers);
 router.get('/issuers', listIssuers);
+router.patch('/issuers/:id/approval', updateIssuerApproval);
 router.get('/users', listUsers);
 router.patch('/users/:id/active', setUserActive);
 router.get('/certificates', listAllCertificates);

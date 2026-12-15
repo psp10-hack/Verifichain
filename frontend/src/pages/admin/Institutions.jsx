@@ -60,7 +60,9 @@ export default function Institutions() {
     <div className="page-block">
       <div className="page-heading">
         <h2 className="section-title">Institution management</h2>
-        <p className="page-subtitle">Approve institutions here — only admins can change status.</p>
+        <p className="page-subtitle">
+          Institutions can also register from the home page with an issuer account — approve them here when ready.
+        </p>
       </div>
 
       {message && <p className="alert alert-success">{message}</p>}
@@ -84,6 +86,7 @@ export default function Institutions() {
                 <th>Name</th>
                 <th>Contact</th>
                 <th>Registration #</th>
+                <th>Primary issuer</th>
                 <th>Status</th>
                 <th>Admin actions</th>
               </tr>
@@ -94,6 +97,16 @@ export default function Institutions() {
                   <td><strong>{inst.name}</strong></td>
                   <td>{inst.contactEmail}</td>
                   <td>{inst.registrationNumber || '—'}</td>
+                  <td>
+                    {inst.registeredByUserId ? (
+                      <>
+                        <div>{inst.registeredByUserId.fullName}</div>
+                        <code className="small">{inst.registeredByUserId.email}</code>
+                      </>
+                    ) : (
+                      '—'
+                    )}
+                  </td>
                   <td>
                     <span className={`badge badge-${inst.status}`}>{inst.status}</span>
                   </td>
@@ -137,7 +150,8 @@ export default function Institutions() {
       </section>
 
       <form className="form card admin-section-card" onSubmit={register}>
-        <h3>Register new institution</h3>
+        <h3>Register institution (admin-only, no login)</h3>
+        <p className="muted small">For self-service signup with an issuer login, use the form on the public home page.</p>
         <div className="form-row">
           <label>
             Name

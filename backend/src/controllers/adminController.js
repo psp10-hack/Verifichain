@@ -17,12 +17,16 @@ export async function dashboardStats(_req, res) {
   sixMonthsAgo.setDate(1);
   sixMonthsAgo.setHours(0, 0, 0, 0);
 
+  const startOfDay = new Date();
+  startOfDay.setHours(0, 0, 0, 0);
+
   const [
     institutions,
     users,
     certificates,
     audits,
     pending,
+    pendingIssuers,
     rejectedInst,
     approvedInst,
     activeCerts,
@@ -35,12 +39,19 @@ export async function dashboardStats(_req, res) {
     topActions,
     issuers,
     students,
+    pendingInstRows,
+    pendingIssuerRows,
+    recentVerifications,
+    verificationsToday,
+    recentIssuance,
+    recentAuditRows,
   ] = await Promise.all([
     Institution.countDocuments(),
     User.countDocuments(),
     Certificate.countDocuments(),
     AuditLog.countDocuments(),
     Institution.countDocuments({ status: 'pending' }),
+    User.countDocuments({ role: 'issuer', issuerApprovalStatus: 'pending' }),
     Institution.countDocuments({ status: 'rejected' }),
     Institution.countDocuments({ status: 'approved' }),
     Certificate.countDocuments({ status: 'active' }),
@@ -57,6 +68,46 @@ export async function dashboardStats(_req, res) {
     ]),
     User.countDocuments({ role: 'issuer' }),
     User.countDocuments({ role: 'student' }),
+    Institution.find({ status: 'pending' })
+      .sort({ createdAt: -1 })
+      .limit(8)
+      .populate('registeredByUserId', 'email fullName jobTitle')
+      .lean(),
+    User.find({ role: 'issuer', issuerApprovalStatus: 'pending' })
+      .sort({ createdAt: -1 })
+      .limit(8)
+      .select('email fullName jobTitle createdAt institutionId')
+      .populate('institutionId', 'name status')
+      .lean(),
+    AuditLog.find({ action: 'VERIFICATION_REQUEST' })
+      .sort({ createdAt: -1 })
+      .limit(10)
+      .select('createdAt certificateId details ipAddress')
+      .lean(),
+    AuditLog.countDocuments({ action: 'VERIFICATION_REQUEST', createdAt: { $gte: startOfDay } }),
+    Certificate.find()
+      .sort({ createdAt: -1 })
+      .limit(8)
+      .select('certificateId title recipientName status createdAt institutionId')
+      .populate('institutionId', 'name')
+      .lean(),
+    AuditLog.find({
+      action: {
+        $in: [
+          'INSTITUTION_REGISTRATION_REQUEST',
+          'ISSUER_REGISTRATION_REQUEST',
+          'INSTITUTION_APPROVED',
+          'ISSUER_APPROVED',
+          'CERTIFICATE_ISSUED',
+          'CERTIFICATE_REVOKED',
+        ],
+      },
+    })
+      .sort({ createdAt: -1 })
+      .limit(12)
+      .populate('userId', 'email fullName role')
+      .populate('institutionId', 'name')
+      .lean(),
   ]);
 
   const monthBuckets = {};
@@ -78,6 +129,13 @@ export async function dashboardStats(_req, res) {
     certificates,
     auditEvents: audits,
     pendingInstitutions: pending,
+    pendingIssuerAccounts: pendingIssuers,
+    verificationsToday,
+    pendingInstitutionQueue: pendingInstRows,
+    pendingIssuerQueue: pendingIssuerRows,
+    recentVerifications,
+    recentCertificates: recentIssuance,
+    recentActivity: recentAuditRows,
     approvedInstitutions: approvedInst,
     rejectedInstitutions: rejectedInst,
     activeCertificates: activeCerts,
@@ -96,7 +154,9 @@ export async function dashboardStats(_req, res) {
 }
 
 export async function listInstitutions(_req, res) {
-  const items = await Institution.find().sort({ createdAt: -1 });
+  const items = await Institution.find()
+    .sort({ createdAt: -1 })
+    .populate('registeredByUserId', 'email fullName jobTitle issuerApprovalStatus');
   return ok(res, items);
 }
 
@@ -142,6 +202,19 @@ export async function updateInstitutionStatus(req, res, next) {
     institution.statusReason = statusReason || '';
     await institution.save();
 
+    if (status === 'approved') {
+      await User.updateMany(
+        { institutionId: institution._id, role: 'issuer' },
+        { issuerApprovalStatus: 'approved', isActive: true }
+      );
+    }
+    if (status === 'rejected' || status === 'suspended') {
+      await User.updateMany(
+        { institutionId: institution._id, role: 'issuer' },
+        { isActive: false, ...(status === 'rejected' ? { issuerApprovalStatus: 'rejected' } : {}) }
+      );
+    }
+
     await logAudit({
       userId: req.user._id,
       action: `INSTITUTION_${status.toUpperCase()}`,
@@ -179,6 +252,8 @@ export async function createIssuer(req, res, next) {
       role: 'issuer',
       institutionId,
       jobTitle: jobTitle || 'Certificate Issuer',
+      issuerApprovalStatus: 'approved',
+      isActive: true,
     });
 
     await logAudit({
@@ -224,6 +299,51 @@ export async function listIssuers(_req, res) {
     .populate('institutionId', 'name status contactEmail')
     .sort({ createdAt: -1 });
   return ok(res, items);
+}
+
+export async function listPendingIssuers(_req, res) {
+  const items = await User.find({
+    role: 'issuer',
+    issuerApprovalStatus: 'pending',
+  })
+    .select('-passwordHash')
+    .populate('institutionId', 'name status contactEmail registrationNumber')
+    .sort({ createdAt: -1 });
+  return ok(res, items);
+}
+
+export async function updateIssuerApproval(req, res, next) {
+  try {
+    const { status, statusReason } = req.body;
+    const allowed = ['approved', 'rejected'];
+    if (!allowed.includes(status)) {
+      return fail(res, 'Status must be approved or rejected');
+    }
+    const user = await User.findById(req.params.id);
+    if (!user || user.role !== 'issuer') {
+      return fail(res, 'Issuer account not found', 404);
+    }
+    const institution = await Institution.findById(user.institutionId);
+    if (!institution || institution.status !== 'approved') {
+      return fail(res, 'Institution must be approved before approving issuers', 400);
+    }
+
+    user.issuerApprovalStatus = status;
+    user.isActive = status === 'approved';
+    await user.save();
+
+    await logAudit({
+      userId: req.user._id,
+      action: status === 'approved' ? 'ISSUER_APPROVED' : 'ISSUER_REJECTED',
+      institutionId: user.institutionId,
+      details: { issuerEmail: user.email, statusReason: statusReason || '' },
+      ipAddress: req.ip,
+    });
+
+    return ok(res, user);
+  } catch (err) {
+    next(err);
+  }
 }
 
 export async function listAllCertificates(req, res) {
@@ -304,13 +424,27 @@ export async function revokeCertificate(req, res, next) {
   }
 }
 
+function normalizeActionToken(raw) {
+  return String(raw).trim().toUpperCase().replace(/[\s-]+/g, '_');
+}
+
 export async function listAuditLogs(req, res) {
   const limit = Math.min(Number(req.query.limit) || 150, 500);
   const action = req.query.action ? String(req.query.action).trim() : '';
   const q = req.query.q ? String(req.query.q).trim() : '';
+  const view = req.query.view ? String(req.query.view).trim().toLowerCase() : '';
 
   const filter = {};
-  if (action) filter.action = new RegExp(escapeRegex(action), 'i');
+  if (view === 'pending') {
+    filter.action = { $in: ['INSTITUTION_REGISTRATION_REQUEST', 'ISSUER_REGISTRATION_REQUEST'] };
+  } else if (action) {
+    const norm = normalizeActionToken(action);
+    if (norm === 'PENDING' || norm === 'PENDING_APPROVALS') {
+      filter.action = { $in: ['INSTITUTION_REGISTRATION_REQUEST', 'ISSUER_REGISTRATION_REQUEST'] };
+    } else {
+      filter.action = new RegExp(`^${escapeRegex(norm)}$`, 'i');
+    }
+  }
   if (q) {
     filter.$or = [
       { certificateId: new RegExp(escapeRegex(q), 'i') },

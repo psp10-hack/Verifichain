@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
+import InstitutionRegisterForm from '../components/InstitutionRegisterForm';
 
 export default function Landing() {
   return (
+    <>
     <section className="hero-landing">
       <div className="hero-copy">
         <p className="eyebrow">Secure credential platform</p>
@@ -22,7 +24,7 @@ export default function Landing() {
       <div className="hero-panel card">
         <h2>How it works</h2>
         <ol className="steps">
-          <li>Institutions register and get approved by the platform admin.</li>
+          <li>Register on this page; an administrator approves your institution.</li>
           <li>Authorized issuers create certificates with SHA-256 integrity hashes.</li>
           <li>Recipients view and download PDFs from their dashboard.</li>
           <li>Employers scan the QR code or enter the certificate ID on the public portal.</li>
@@ -32,5 +34,9 @@ export default function Landing() {
         </p>
       </div>
     </section>
+    <section className="landing-register card">
+      <InstitutionRegisterForm />
+    </section>
+    </>
   );
 }

@@ -14,6 +14,12 @@ const userSchema = new mongoose.Schema(
       default: null,
     },
     isActive: { type: Boolean, default: true },
+    /** For issuer role: admin must approve before login (except seeded demo users). */
+    issuerApprovalStatus: {
+      type: String,
+      enum: ['pending', 'approved', 'rejected'],
+      default: 'approved',
+    },
     phone: { type: String, default: '' },
     jobTitle: { type: String, default: '' },
   },
