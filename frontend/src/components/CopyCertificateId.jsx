@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-export default function CopyCertificateId({ certificateId }) {
+export default function CopyCertificateId({ certificateId, compact = false }) {
   const [copied, setCopied] = useState(false);
   const id = String(certificateId || '').toUpperCase();
   if (!id || id === 'PREVIEW') return null;
