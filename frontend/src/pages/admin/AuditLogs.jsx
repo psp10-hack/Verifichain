@@ -2,18 +2,67 @@ import { useEffect, useState } from 'react';
 import { api } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 
+const ACTION_HINTS = [
+  'VERIFICATION_REQUEST',
+  'CERTIFICATE_ISSUED',
+  'CERTIFICATE_REVOKED',
+  'INSTITUTION_APPROVED',
+  'CERTIFICATE_DOWNLOAD',
+];
+
 export default function AuditLogs() {
   const { token } = useAuth();
   const [items, setItems] = useState([]);
+  const [q, setQ] = useState('');
+  const [action, setAction] = useState('');
+  const [error, setError] = useState('');
+
+  const load = () => {
+    const params = new URLSearchParams();
+    params.set('limit', '200');
+    if (q.trim()) params.set('q', q.trim());
+    if (action.trim()) params.set('action', action.trim());
+    return api(`/admin/audit-logs?${params.toString()}`, { token })
+      .then((d) => setItems(d.data))
+      .catch((e) => setError(e.message));
+  };
 
   useEffect(() => {
-    api('/admin/audit-logs', { token }).then((d) => setItems(d.data));
+    load();
   }, [token]);
 
   return (
     <div className="page-block">
-      <h2 className="section-title">Audit log</h2>
-      <p className="page-subtitle">Immutable record of security-relevant platform events</p>
+      <div className="page-heading">
+        <h2 className="section-title">Audit log</h2>
+        <p className="page-subtitle">Security and lifecycle events across the platform.</p>
+      </div>
+      {error && <p className="alert alert-error">{error}</p>}
+
+      <form
+        className="toolbar card admin-cert-toolbar"
+        onSubmit={(e) => {
+          e.preventDefault();
+          load();
+        }}
+      >
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search certificate ID, action, IP…" />
+        <input
+          value={action}
+          onChange={(e) => setAction(e.target.value)}
+          placeholder="Filter by action"
+          list="audit-action-suggestions"
+        />
+        <datalist id="audit-action-suggestions">
+          {ACTION_HINTS.map((a) => (
+            <option key={a} value={a} />
+          ))}
+        </datalist>
+        <button type="submit" className="btn btn-primary btn-sm">
+          Apply filters
+        </button>
+      </form>
+
       <motionTable items={items} />
     </div>
   );
@@ -21,35 +70,47 @@ export default function AuditLogs() {
 
 function motionTable({ items }) {
   return (
-    <motionTableInner items={items} />
-  );
-}
-
-function motionTableInner({ items }) {
-  return (
-    <div className="card table-wrap">
-      <table>
+    <div className="card table-wrap audit-table-wrap">
+      <table className="audit-table">
         <thead>
           <tr>
             <th>Time</th>
             <th>Action</th>
             <th>User</th>
+            <th>Institution</th>
             <th>Certificate</th>
+            <th>Details</th>
             <th>IP</th>
           </tr>
         </thead>
         <tbody>
           {items.map((row) => (
             <tr key={row._id}>
-              <td>{new Date(row.createdAt).toLocaleString()}</td>
-              <td>{row.action}</td>
-              <td>{row.userId?.email || '—'}</td>
-              <td>{row.certificateId || '—'}</td>
+              <td className="audit-time">{new Date(row.createdAt).toLocaleString()}</td>
+              <td>
+                <span className="audit-action-pill">{row.action}</span>
+              </td>
+              <td>
+                {row.userId ? (
+                  <>
+                    <div>{row.userId.fullName || row.userId.email}</div>
+                    <div className="muted small">{row.userId.role}</div>
+                  </>
+                ) : (
+                  '—'
+                )}
+              </td>
+              <td>{row.institutionId?.name || '—'}</td>
+              <td>
+                {row.certificateId ? <code>{row.certificateId}</code> : '—'}
+              </td>
+              <td className="audit-details">{row.details ? JSON.stringify(row.details) : '—'}</td>
               <td>{row.ipAddress || '—'}</td>
             </tr>
           ))}
         </tbody>
       </table>
+      {items.length === 0 && <p className="empty">No audit events match your filters.</p>}
     </div>
   );
 }

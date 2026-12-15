@@ -416,6 +416,11 @@ td {
   color: #991b1b;
 }
 
+.badge-suspended {
+  background: #fef3c7;
+  color: #92400e;
+}
+
 .badge-expired,
 .badge-pending {
   background: #fef3c7;

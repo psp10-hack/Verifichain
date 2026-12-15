@@ -7,15 +7,92 @@ import { logAudit } from '../services/auditService.js';
 import { buildCertificatePdf } from '../services/pdfService.js';
 import { ok, fail } from '../utils/apiResponse.js';
 
+function countsToMap(rows, keyField = '_id') {
+  return Object.fromEntries(rows.map((r) => [r[keyField] || 'unknown', r.count]));
+}
+
 export async function dashboardStats(_req, res) {
-  const [institutions, users, certificates, audits, pending] = await Promise.all([
+  const sixMonthsAgo = new Date();
+  sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5);
+  sixMonthsAgo.setDate(1);
+  sixMonthsAgo.setHours(0, 0, 0, 0);
+
+  const [
+    institutions,
+    users,
+    certificates,
+    audits,
+    pending,
+    rejectedInst,
+    approvedInst,
+    activeCerts,
+    revokedCerts,
+    expiredCerts,
+    certByStatus,
+    instByStatus,
+    usersByRole,
+    recentCerts,
+    topActions,
+    issuers,
+    students,
+  ] = await Promise.all([
     Institution.countDocuments(),
     User.countDocuments(),
     Certificate.countDocuments(),
     AuditLog.countDocuments(),
     Institution.countDocuments({ status: 'pending' }),
+    Institution.countDocuments({ status: 'rejected' }),
+    Institution.countDocuments({ status: 'approved' }),
+    Certificate.countDocuments({ status: 'active' }),
+    Certificate.countDocuments({ status: 'revoked' }),
+    Certificate.countDocuments({ status: 'expired' }),
+    Certificate.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
+    Institution.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
+    User.aggregate([{ $group: { _id: '$role', count: { $sum: 1 } } }]),
+    Certificate.find({ createdAt: { $gte: sixMonthsAgo } }).select('createdAt').lean(),
+    AuditLog.aggregate([
+      { $group: { _id: '$action', count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+      { $limit: 10 },
+    ]),
+    User.countDocuments({ role: 'issuer' }),
+    User.countDocuments({ role: 'student' }),
   ]);
-  return ok(res, { institutions, users, certificates, auditEvents: audits, pendingInstitutions: pending });
+
+  const monthBuckets = {};
+  for (let i = 0; i < 6; i += 1) {
+    const d = new Date();
+    d.setMonth(d.getMonth() - (5 - i));
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    monthBuckets[key] = 0;
+  }
+  for (const cert of recentCerts) {
+    const d = new Date(cert.createdAt);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    if (key in monthBuckets) monthBuckets[key] += 1;
+  }
+
+  return ok(res, {
+    institutions,
+    users,
+    certificates,
+    auditEvents: audits,
+    pendingInstitutions: pending,
+    approvedInstitutions: approvedInst,
+    rejectedInstitutions: rejectedInst,
+    activeCertificates: activeCerts,
+    revokedCertificates: revokedCerts,
+    expiredCertificates: expiredCerts,
+    issuerAccounts: issuers,
+    studentAccounts: students,
+    charts: {
+      certificatesByStatus: countsToMap(certByStatus),
+      institutionsByStatus: countsToMap(instByStatus),
+      usersByRole: countsToMap(usersByRole),
+      certificatesByMonth: monthBuckets,
+      topAuditActions: countsToMap(topActions),
+    },
+  });
 }
 
 export async function listInstitutions(_req, res) {
@@ -141,22 +218,45 @@ export async function setUserActive(req, res, next) {
   }
 }
 
+export async function listIssuers(_req, res) {
+  const items = await User.find({ role: 'issuer' })
+    .select('-passwordHash')
+    .populate('institutionId', 'name status contactEmail')
+    .sort({ createdAt: -1 });
+  return ok(res, items);
+}
+
 export async function listAllCertificates(req, res) {
-  const q = req.query.q ? String(req.query.q) : '';
-  const filter = q
-    ? {
-        $or: [
-          { certificateId: new RegExp(q, 'i') },
-          { recipientName: new RegExp(q, 'i') },
-          { title: new RegExp(q, 'i') },
-        ],
-      }
-    : {};
+  const q = req.query.q ? String(req.query.q).trim() : '';
+  const institutionId = req.query.institutionId ? String(req.query.institutionId) : '';
+
+  const filter = {};
+  if (institutionId) {
+    filter.institutionId = institutionId;
+  }
+
+  if (q) {
+    const instMatches = await Institution.find({ name: new RegExp(escapeRegex(q), 'i') }).select('_id');
+    const instIds = instMatches.map((i) => i._id);
+    const or = [
+      { certificateId: new RegExp(escapeRegex(q), 'i') },
+      { recipientName: new RegExp(escapeRegex(q), 'i') },
+      { title: new RegExp(escapeRegex(q), 'i') },
+      { recipientEmail: new RegExp(escapeRegex(q), 'i') },
+    ];
+    if (instIds.length) or.push({ institutionId: { $in: instIds } });
+    filter.$or = or;
+  }
+
   const items = await Certificate.find(filter)
     .populate('institutionId', 'name status')
     .sort({ createdAt: -1 })
-    .limit(200);
+    .limit(300);
   return ok(res, items);
+}
+
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 export async function downloadCertificatePdf(req, res, next) {
@@ -205,7 +305,25 @@ export async function revokeCertificate(req, res, next) {
 }
 
 export async function listAuditLogs(req, res) {
-  const limit = Math.min(Number(req.query.limit) || 100, 500);
-  const items = await AuditLog.find().sort({ createdAt: -1 }).limit(limit).populate('userId', 'email fullName role');
+  const limit = Math.min(Number(req.query.limit) || 150, 500);
+  const action = req.query.action ? String(req.query.action).trim() : '';
+  const q = req.query.q ? String(req.query.q).trim() : '';
+
+  const filter = {};
+  if (action) filter.action = new RegExp(escapeRegex(action), 'i');
+  if (q) {
+    filter.$or = [
+      { certificateId: new RegExp(escapeRegex(q), 'i') },
+      { action: new RegExp(escapeRegex(q), 'i') },
+      { ipAddress: new RegExp(escapeRegex(q), 'i') },
+    ];
+  }
+
+  const items = await AuditLog.find(filter)
+    .sort({ createdAt: -1 })
+    .limit(limit)
+    .populate('userId', 'email fullName role')
+    .populate('institutionId', 'name');
+
   return ok(res, items);
 }
