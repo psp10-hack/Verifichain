@@ -10,6 +10,7 @@ export default function CertificatePreview({
   certificateId = 'VC-ID',
   qrCodeDataUrl,
   compact = false,
+  minimalFooter = false,
 }) {
   const formattedDate = issueDate
     ? new Date(issueDate).toLocaleDateString('en-IN', {
@@ -60,13 +61,13 @@ export default function CertificatePreview({
           <small className="cert-qr-id">{displayId === 'PREVIEW' ? 'Issued after Generate' : displayId}</small>
         </div>
       </div>
-      {displayId !== 'PREVIEW' && <CopyCertificateId certificateId={displayId} />}
-      {displayId !== 'PREVIEW' && scannable && (
+      {displayId !== 'PREVIEW' && !minimalFooter && <CopyCertificateId certificateId={displayId} />}
+      {displayId !== 'PREVIEW' && !minimalFooter && scannable && (
         <p className="cert-scan-id-hint">
           QR contains: <strong>{displayId}</strong> (or a verify link if <code>PUBLIC_APP_URL</code> is your LAN IP)
         </p>
       )}
-      {displayId !== 'PREVIEW' && (
+      {displayId !== 'PREVIEW' && !minimalFooter && (
         <p className="cert-verify-hint muted small">
           Or paste the ID on Verify. Web link: <span className="mono-inline">{verifyPagePath}</span>
         </p>

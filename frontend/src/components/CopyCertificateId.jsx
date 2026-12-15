@@ -24,11 +24,12 @@ export default function CopyCertificateId({ certificateId, compact = false }) {
           {copied ? 'Copied' : 'Copy ID'}
         </button>
       </div>
-      <p className="muted small">
-        Google Lens may say “search barcode”—use the <strong>Copy ID</strong> button, iPhone Camera, or set{' '}
-        <code>PUBLIC_APP_URL</code> to your Mac&apos;s Wi‑Fi IP in <code>backend/.env</code> so the QR opens verify on
-        your phone.
-      </p>
+      {!compact && (
+        <p className="muted small">
+          Google Lens may say “search barcode”—use <strong>Copy ID</strong>, iPhone Camera, or set{' '}
+          <code>PUBLIC_APP_URL</code> in <code>backend/.env</code> to your Mac Wi‑Fi IP for phone verify links.
+        </p>
+      )}
     </div>
   );
 }

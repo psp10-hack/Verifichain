@@ -178,15 +178,28 @@ export default function IssueCertificate() {
 }
 
 function IssueSuccess({ cert, qr, verifyUrl, onList }) {
+  const exportPdf = () =>
+    downloadWithAuth(
+      `/verify/${encodeURIComponent(cert.certificateId)}/pdf`,
+      null,
+      `${cert.certificateId}.pdf`
+    );
+
   return (
-    <div className="issue-page">
+    <div className="issue-page issue-success-page">
       <div className="issue-hero">
         <h1>Certificate issued successfully</h1>
         <p className="issued-id-banner">
-          Unique certificate ID: <strong>{cert.certificateId}</strong>
+          Certificate ID: <strong>{cert.certificateId}</strong>
         </p>
-        <p className="muted small">Scan the QR — your phone will show this same ID.</p>
       </div>
+
+      <div className="issue-export-card card">
+        <h2 className="issue-export-title">Export issued certificate</h2>
+        <p className="muted small">Save a PDF copy to share or print.</p>
+        <motionBtnRow onList={onList} certId={cert.certificateId} onDownload={exportPdf} />
+      </div>
+
       <CertificatePreview
         recipientName={cert.recipientName}
         programTitle={cert.title}
@@ -194,13 +207,11 @@ function IssueSuccess({ cert, qr, verifyUrl, onList }) {
         institutionName="Institution"
         certificateId={cert.certificateId}
         qrCodeDataUrl={qr}
+        minimalFooter
       />
-      <p className="muted small center">{verifyUrl}</p>
-      <motionBtnRow
-        onList={onList}
-        certId={cert.certificateId}
-        onDownload={() => downloadWithAuth(`/verify/${encodeURIComponent(cert.certificateId)}/pdf`, null, `${cert.certificateId}.pdf`)}
-      />
+      <p className="muted small center issue-verify-link">
+        Verify online: <a href={verifyUrl}>{verifyUrl}</a>
+      </p>
     </div>
   );
 }
