@@ -180,10 +180,18 @@ export async function getCertificate(req, res, next) {
     const certificate = await Certificate.findOne({
       certificateId: certId,
       institutionId: req.user.institutionId,
-    }).populate('institutionId', 'name status');
+    })
+      .populate('institutionId', 'name status registrationNumber')
+      .populate('issuedByUserId', 'fullName email');
 
     if (!certificate) return fail(res, 'Certificate not found', 404);
-    return ok(res, certificate);
+
+    const qrCodeDataUrl = await generateQrDataUrl(certificate.certificateId);
+    return ok(res, {
+      certificate,
+      verifyUrl: verificationUrl(certificate.certificateId),
+      qrCodeDataUrl,
+    });
   } catch (err) {
     next(err);
   }

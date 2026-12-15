@@ -863,6 +863,86 @@ td {
   text-decoration: underline;
 }
 
+.back-link {
+  display: inline-block;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  color: var(--navy);
+}
+
+.issuer-cert-detail-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.cert-status-pill {
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+}
+
+.badge-active {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.badge-revoked-status {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.badge-expired {
+  background: #fffbeb;
+  color: #b45309;
+}
+
+.subsection-title {
+  font-size: 1.05rem;
+  margin: 0 0 1rem;
+  color: var(--navy);
+}
+
+.issuer-cert-preview-section {
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.issuer-cert-preview-section .cert-preview {
+  margin: 0 auto;
+}
+
+.cert-revoked-overlay-label {
+  margin-top: 0.75rem;
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.issuer-cert-metadata {
+  margin-bottom: 1.25rem;
+}
+
+.detail-grid-wide {
+  grid-template-columns: minmax(140px, 1fr) minmax(200px, 2fr);
+}
+
+.mono-wrap {
+  font-family: ui-monospace, monospace;
+  font-size: 0.82rem;
+  word-break: break-all;
+}
+
+.verify-url-line {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e2e8f0;
+}
+
 .btn-verify {
   background: #2563eb;
   color: #fff;
