@@ -118,13 +118,13 @@ export default function Institutions() {
             <option value="suspended">Suspended</option>
           </select>
         </div>
-        <motionInstitutionTable filtered={filtered} setStatus={setStatus} />
+        <InstitutionTable filtered={filtered} setStatus={setStatus} />
       </section>
     </div>
   );
 }
 
-function motionInstitutionTable({ filtered, setStatus }) {
+function InstitutionTable({ filtered, setStatus }) {
   return (
     <div className="table-wrap">
       <table>

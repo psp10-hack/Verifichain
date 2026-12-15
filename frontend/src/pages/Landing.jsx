@@ -20,7 +20,7 @@ export default function Landing() {
             Register institution
           </a>
           <Link to="/login" className="btn btn-secondary">
-            Issuer sign in
+            Log in
           </Link>
         </div>
       </div>

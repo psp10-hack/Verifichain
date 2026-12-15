@@ -1546,3 +1546,16 @@ td {
 .pending-inst-dl {
   margin-bottom: 1rem;
 }
+
+.register-panel {
+  padding: 1rem 1.15rem;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+}
+
+.institution-register-form .btn-lg {
+  width: 100%;
+  max-width: 420px;
+  margin: 0.5rem auto 0;
+  display: block;
+}
