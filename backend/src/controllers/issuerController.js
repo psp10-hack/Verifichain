@@ -6,6 +6,7 @@ import { generateQrDataUrl, verificationUrl } from '../services/qrService.js';
 import { buildCertificatePdf } from '../services/pdfService.js';
 import { logAudit } from '../services/auditService.js';
 import { revokeCertificateRecord } from '../services/certificateRevokeService.js';
+import { applyAutomaticExpiry } from '../services/certificateExpiryService.js';
 import { ok, fail } from '../utils/apiResponse.js';
 
 async function ensureApprovedIssuer(req, res) {
@@ -94,6 +95,13 @@ export async function issueCertificate(req, res, next) {
     const issue = new Date(issueDate);
     const expiry = expiryDate ? new Date(expiryDate) : null;
 
+    if (expiry && Number.isNaN(expiry.getTime())) {
+      return fail(res, 'Invalid expiry date');
+    }
+    if (expiry && expiry < issue) {
+      return fail(res, 'Expiry date must be on or after issue date');
+    }
+
     const integrityHash = computeIntegrityHash({
       certificateId,
       recipientName,
@@ -168,6 +176,7 @@ export async function listInstitutionCertificates(req, res, next) {
     }
 
     const items = await Certificate.find(filter).sort({ createdAt: -1 });
+    await Promise.all(items.map((c) => applyAutomaticExpiry(c, { ipAddress: req.ip })));
     return ok(res, items);
   } catch (err) {
     next(err);
@@ -185,6 +194,8 @@ export async function getCertificate(req, res, next) {
       .populate('issuedByUserId', 'fullName email');
 
     if (!certificate) return fail(res, 'Certificate not found', 404);
+
+    await applyAutomaticExpiry(certificate, { ipAddress: req.ip });
 
     const qrCodeDataUrl = await generateQrDataUrl(certificate.certificateId);
     return ok(res, {

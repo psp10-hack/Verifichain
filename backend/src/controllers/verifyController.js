@@ -7,7 +7,7 @@ import { logAudit } from '../services/auditService.js';
 import { ok, fail } from '../utils/apiResponse.js';
 
 async function buildVerifyPayload(certificate, certificateId, ipAddress, { fromUpload = false } = {}) {
-  const evaluation = await evaluateCertificate(certificate);
+  const evaluation = await evaluateCertificate(certificate, { ipAddress });
   const view = certificate ? publicCertificateView(certificate) : null;
   let qrCodeDataUrl = null;
   if (certificate && evaluation.outcome === 'VALID') {
@@ -93,7 +93,7 @@ export async function downloadPublicPdf(req, res, next) {
       return fail(res, 'Certificate not found', 404);
     }
 
-    const evaluation = await evaluateCertificate(certificate);
+    const evaluation = await evaluateCertificate(certificate, { ipAddress: req.ip });
     if (evaluation.outcome !== 'VALID' && evaluation.outcome !== 'EXPIRED') {
       return fail(res, `Cannot download: ${evaluation.outcome}`, 400);
     }

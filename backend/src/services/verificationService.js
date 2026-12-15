@@ -1,4 +1,5 @@
 import { integrityHashMatches } from './cryptoService.js';
+import { applyAutomaticExpiry, isExpiryElapsed } from './certificateExpiryService.js';
 import { Institution } from '../models/Institution.js';
 
 export const OUTCOMES = {
@@ -13,10 +14,12 @@ export const OUTCOMES = {
 /**
  * Precedence: not found → tampered → revoked → expired → issuer unverified → valid
  */
-export async function evaluateCertificate(certificate) {
+export async function evaluateCertificate(certificate, { ipAddress } = {}) {
   if (!certificate) {
     return { outcome: OUTCOMES.NOT_FOUND, message: 'No certificate matches this ID.' };
   }
+
+  await applyAutomaticExpiry(certificate, { ipAddress });
 
   if (!integrityHashMatches(certificate)) {
     return {
@@ -32,10 +35,10 @@ export async function evaluateCertificate(certificate) {
     };
   }
 
-  if (certificate.expiryDate && new Date(certificate.expiryDate) < new Date()) {
+  if (certificate.status === 'expired' || isExpiryElapsed(certificate.expiryDate)) {
     return {
       outcome: OUTCOMES.EXPIRED,
-      message: 'This certificate has expired.',
+      message: 'This certificate has expired and is no longer valid.',
     };
   }
 

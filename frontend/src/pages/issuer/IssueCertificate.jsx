@@ -142,10 +142,23 @@ export default function IssueCertificate() {
             />
             <span className="hint">10-digit mobile number</span>
           </label>
-          <label>
-            Completion Date <span className="req">*</span>
-            <input name="issueDate" type="date" value={form.issueDate} onChange={onChange} required />
-          </label>
+          <div className="issue-date-row">
+            <label>
+              Issue date <span className="req">*</span>
+              <input name="issueDate" type="date" value={form.issueDate} onChange={onChange} required />
+            </label>
+            <label>
+              Expiry date
+              <input
+                name="expiryDate"
+                type="date"
+                value={form.expiryDate}
+                onChange={onChange}
+                min={form.issueDate || undefined}
+              />
+              <span className="hint">Optional. After this date the certificate auto-expires (invalid on Verify).</span>
+            </label>
+          </div>
           <label>
             Certificate Font Style
             <select name="fontStyle" value={form.fontStyle} onChange={onChange}>

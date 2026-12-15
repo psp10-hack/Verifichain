@@ -597,6 +597,18 @@ td {
   align-items: start;
 }
 
+.issue-date-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 640px) {
+  .issue-date-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 .issue-form-card {
   background: #fff;
   border-radius: 16px;
