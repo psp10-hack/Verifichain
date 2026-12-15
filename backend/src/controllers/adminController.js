@@ -156,7 +156,7 @@ export async function dashboardStats(_req, res) {
 export async function listInstitutions(_req, res) {
   const items = await Institution.find()
     .sort({ createdAt: -1 })
-    .populate('registeredByUserId', 'email fullName jobTitle issuerApprovalStatus');
+    .populate('registeredByUserId', 'email fullName jobTitle issuerApprovalStatus isActive');
   return ok(res, items);
 }
 

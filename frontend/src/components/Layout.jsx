@@ -20,8 +20,11 @@ export function PublicLayout() {
           <NavLink to="/demo" className={navClass}>
             Demo lab
           </NavLink>
+          <a href="/#institution-register" className="nav-link">
+            Register institution
+          </a>
           <NavLink to="/login" className={navClass}>
-            Login
+            Sign in
           </NavLink>
           <Link to="/register" className="btn btn-primary btn-sm">
             Student sign up

@@ -9,28 +9,18 @@ import { buildCertificatePdf } from '../services/pdfService.js';
 import { logAudit } from '../services/auditService.js';
 import { revokeCertificateRecord } from '../services/certificateRevokeService.js';
 import { applyAutomaticExpiry } from '../services/certificateExpiryService.js';
+import { issuerAccessAllowed } from '../services/issuerAccessService.js';
 import { ok, fail } from '../utils/apiResponse.js';
 
 async function ensureApprovedIssuer(req, res) {
-  if (!req.user.institutionId) {
-    fail(res, 'Issuer is not linked to an institution', 403);
+  const gate = await issuerAccessAllowed(req.user);
+  if (!gate.ok) {
+    fail(res, gate.message, 403);
     return null;
   }
   const institution = await Institution.findById(req.user.institutionId);
   if (!institution || institution.status !== 'approved') {
     fail(res, 'Your institution is not approved for issuance', 403);
-    return null;
-  }
-  if (req.user.issuerApprovalStatus === 'pending') {
-    fail(res, 'Your issuer account is awaiting administrator approval', 403);
-    return null;
-  }
-  if (req.user.issuerApprovalStatus === 'rejected') {
-    fail(res, 'Your issuer account was rejected', 403);
-    return null;
-  }
-  if (!req.user.isActive) {
-    fail(res, 'Account is deactivated', 403);
     return null;
   }
   return institution;

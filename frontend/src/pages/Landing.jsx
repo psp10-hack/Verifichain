@@ -16,8 +16,11 @@ export default function Landing() {
           <Link to="/verify" className="btn btn-primary">
             Verify a certificate
           </Link>
+          <a href="#institution-register" className="btn btn-primary">
+            Register institution
+          </a>
           <Link to="/login" className="btn btn-secondary">
-            Sign in
+            Issuer sign in
           </Link>
         </div>
       </div>

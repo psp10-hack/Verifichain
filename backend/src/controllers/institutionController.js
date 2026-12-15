@@ -84,3 +84,55 @@ export async function publicRegisterInstitution(req, res, next) {
     next(err);
   }
 }
+
+/** Public: check institution + issuer approval after home-page registration. */
+export async function registrationStatus(req, res) {
+  const email = String(req.query.email || '')
+    .toLowerCase()
+    .trim();
+  if (!email) {
+    return fail(res, 'Email is required');
+  }
+
+  const user = await User.findOne({ email, role: 'issuer' }).populate(
+    'institutionId',
+    'name status contactEmail registrationNumber address website createdAt'
+  );
+
+  if (!user?.institutionId) {
+    return ok(res, { found: false });
+  }
+
+  const inst = user.institutionId;
+  const canLogin =
+    inst.status === 'approved' && user.issuerApprovalStatus === 'approved' && user.isActive;
+
+  return ok(res, {
+    found: true,
+    institution: {
+      name: inst.name,
+      status: inst.status,
+      contactEmail: inst.contactEmail,
+      registrationNumber: inst.registrationNumber,
+      address: inst.address,
+      website: inst.website,
+      submittedAt: inst.createdAt,
+    },
+    issuer: {
+      fullName: user.fullName,
+      email: user.email,
+      jobTitle: user.jobTitle,
+      issuerApprovalStatus: user.issuerApprovalStatus,
+    },
+    canLogin,
+    message: canLogin
+      ? 'Approved — you can sign in as an issuer now.'
+      : inst.status === 'pending'
+        ? 'Your institution registration is pending administrator approval.'
+        : inst.status === 'rejected'
+          ? 'Your institution registration was rejected.'
+          : user.issuerApprovalStatus === 'pending'
+            ? 'Your institution is approved, but your issuer account is still pending approval.'
+            : 'You cannot sign in yet. Contact the platform administrator.',
+  });
+}

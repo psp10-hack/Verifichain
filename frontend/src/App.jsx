@@ -10,6 +10,7 @@ import Verify from './pages/Verify';
 import Profile from './pages/Profile';
 import NotFound from './pages/NotFound';
 import DemoLab from './pages/DemoLab';
+import InstitutionRegistrationStatus from './pages/InstitutionRegistrationStatus';
 
 import AdminDashboard from './pages/admin/AdminDashboard';
 import Institutions from './pages/admin/Institutions';
@@ -66,6 +67,7 @@ export default function App() {
             <Route index element={<Landing />} />
             <Route path="login" element={<Login />} />
             <Route path="register" element={<Register />} />
+            <Route path="institution-status" element={<InstitutionRegistrationStatus />} />
             <Route path="verify" element={<Verify />} />
             <Route path="verify/:certificateId" element={<Verify />} />
             <Route path="demo" element={<DemoLab />} />

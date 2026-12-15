@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { User } from '../models/User.js';
+import { issuerAccessAllowed } from '../services/issuerAccessService.js';
 import { fail } from '../utils/apiResponse.js';
 
 export function signToken(user) {
@@ -27,7 +28,16 @@ export async function authenticate(req, res, next) {
 
     const payload = jwt.verify(token, env.jwtSecret);
     const user = await User.findById(payload.sub);
-    if (!user || !user.isActive) {
+    if (!user) {
+      return fail(res, 'Invalid or inactive user', 401);
+    }
+
+    if (user.role === 'issuer') {
+      const gate = await issuerAccessAllowed(user);
+      if (!gate.ok) {
+        return fail(res, gate.message, 401);
+      }
+    } else if (!user.isActive) {
       return fail(res, 'Invalid or inactive user', 401);
     }
 
