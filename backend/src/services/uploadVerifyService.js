@@ -3,6 +3,7 @@ import { Jimp } from 'jimp';
 import jsQR from 'jsqr';
 
 const ID_PATTERN = /VC-[A-Z0-9][A-Z0-9-]*/i;
+const LABEL_PREFIX = /CERTIFICATE-ID:\s*(VC-[A-Z0-9-]+)/i;
 
 export async function extractCertificateIdFromUpload(buffer, mimetype) {
   if (!buffer?.length) {
@@ -61,6 +62,8 @@ async function decodeQrFromImage(buffer) {
 
 function normalizeId(raw) {
   const trimmed = String(raw).trim();
+  const labeled = trimmed.match(LABEL_PREFIX);
+  if (labeled) return labeled[1].toUpperCase();
   const urlMatch = trimmed.match(/\/verify\/([^/?#]+)/i);
   if (urlMatch) return decodeURIComponent(urlMatch[1]).toUpperCase();
   const idMatch = trimmed.match(ID_PATTERN);

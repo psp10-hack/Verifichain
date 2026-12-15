@@ -7,18 +7,33 @@ export function verificationUrl(certificateId) {
   return `${base}/verify/${encodeURIComponent(certificateId)}`;
 }
 
+function normalizeCertId(certificateId) {
+  return String(certificateId || '').trim().toUpperCase();
+}
+
 /**
- * QR payload is the certificate ID so phone scanners show the ID directly.
- * Users can paste the ID on the verify page or open the printed URL below the QR.
+ * QR content:
+ * - If PUBLIC_APP_URL is reachable from phones (not localhost), encode verify URL (ID is in the path).
+ * - Otherwise encode labeled text CERTIFICATE-ID:VC-… so scanners show copyable text (not localhost).
  */
 export function qrPayload(certificateId) {
-  return String(certificateId).trim().toUpperCase();
+  const id = normalizeCertId(certificateId);
+  if (!id) return '';
+
+  const base = env.publicAppUrl.replace(/\/$/, '');
+  const isLocalOnly = /^(https?:\/\/)?(localhost|127\.0\.0\.1)(:\d+)?$/i.test(base);
+
+  if (!isLocalOnly) {
+    return `${base}/verify/${encodeURIComponent(id)}`;
+  }
+
+  return `CERTIFICATE-ID:${id}`;
 }
 
 const QR_OPTIONS = {
   errorCorrectionLevel: 'H',
-  margin: 2,
-  width: 512,
+  margin: 3,
+  width: 600,
 };
 
 export async function generateQrDataUrl(certificateId) {

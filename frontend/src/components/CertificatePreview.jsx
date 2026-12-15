@@ -1,5 +1,6 @@
 import { verificationUrl } from '../utils/verifyUrl';
 import { qrPayloadForCertificate, qrPngApiUrl } from '../utils/qrCode';
+import CopyCertificateId from './CopyCertificateId';
 
 export default function CertificatePreview({
   recipientName = 'Recipient Name',
@@ -59,9 +60,10 @@ export default function CertificatePreview({
           <small className="cert-qr-id">{displayId === 'PREVIEW' ? 'Issued after Generate' : displayId}</small>
         </div>
       </div>
+      {displayId !== 'PREVIEW' && <CopyCertificateId certificateId={displayId} />}
       {displayId !== 'PREVIEW' && scannable && (
         <p className="cert-scan-id-hint">
-          Scanning shows: <strong>{displayId}</strong>
+          QR contains: <strong>{displayId}</strong> (or a verify link if <code>PUBLIC_APP_URL</code> is your LAN IP)
         </p>
       )}
       {displayId !== 'PREVIEW' && (
