@@ -385,9 +385,14 @@ export async function downloadCertificatePdf(req, res, next) {
     const certificate = await Certificate.findOne({ certificateId: certId }).populate('institutionId', 'name');
     if (!certificate) return fail(res, 'Certificate not found', 404);
 
+    const institution = certificate.institutionId?._id
+      ? await Institution.findOne({ _id: certificate.institutionId._id }).select('name logoContentType logoData')
+      : null;
+
     const pdf = await buildCertificatePdf({
       certificate,
-      institutionName: certificate.institutionId?.name || 'Institution',
+      institutionName: institution?.name || certificate.institutionId?.name || 'Institution',
+      institution,
     });
 
     await logAudit({

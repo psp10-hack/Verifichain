@@ -12,6 +12,8 @@ const institutionSchema = new mongoose.Schema(
     status: { type: String, enum: STATUSES, default: 'pending' },
     statusReason: { type: String, default: '' },
     registeredByUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    logoContentType: { type: String, default: '' },
+    logoData: { type: Buffer, default: null, select: false },
   },
   { timestamps: true }
 );

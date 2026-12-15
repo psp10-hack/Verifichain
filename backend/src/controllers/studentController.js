@@ -2,7 +2,12 @@ import { Certificate } from '../models/Certificate.js';
 import { buildCertificatePdf } from '../services/pdfService.js';
 import { generateQrDataUrl, verificationUrl } from '../services/qrService.js';
 import { logAudit } from '../services/auditService.js';
+import { Institution } from '../models/Institution.js';
 import { ok, fail } from '../utils/apiResponse.js';
+
+function escapeRegex(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
 
 export async function studentDashboard(req, res) {
   const email = req.user.email.toLowerCase();
@@ -18,12 +23,15 @@ export async function studentDashboard(req, res) {
 
 export async function listCertificates(req, res) {
   const email = req.user.email.toLowerCase();
-  const q = req.query.q ? String(req.query.q) : '';
+  const q = req.query.q != null ? String(req.query.q).trim() : '';
   const filter = { recipientEmail: email };
   if (q) {
+    const rx = new RegExp(escapeRegex(q), 'i');
     filter.$or = [
-      { certificateId: new RegExp(q, 'i') },
-      { title: new RegExp(q, 'i') },
+      { certificateId: rx },
+      { title: rx },
+      { eventCourse: rx },
+      { recipientName: rx },
     ];
   }
   const items = await Certificate.find(filter)
@@ -59,9 +67,14 @@ export async function downloadPdf(req, res, next) {
 
     if (!certificate) return fail(res, 'Certificate not found', 404);
 
+    const institution = await Institution.findById(certificate.institutionId._id).select(
+      'name logoContentType logoData'
+    );
+
     const pdf = await buildCertificatePdf({
       certificate,
-      institutionName: certificate.institutionId.name,
+      institutionName: institution?.name || certificate.institutionId.name,
+      institution,
     });
 
     await logAudit({

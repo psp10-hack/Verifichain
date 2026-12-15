@@ -1,4 +1,5 @@
 import { Certificate } from '../models/Certificate.js';
+import { Institution } from '../models/Institution.js';
 import { evaluateCertificate, publicCertificateView } from '../services/verificationService.js';
 import { generateQrDataUrl, generateQrPngBuffer, verificationUrl } from '../services/qrService.js';
 import { buildCertificatePdf } from '../services/pdfService.js';
@@ -98,9 +99,14 @@ export async function downloadPublicPdf(req, res, next) {
       return fail(res, `Cannot download: ${evaluation.outcome}`, 400);
     }
 
+    const institution = certificate.institutionId?._id
+      ? await Institution.findById(certificate.institutionId._id).select('name logoContentType logoData')
+      : null;
+
     const pdf = await buildCertificatePdf({
       certificate,
-      institutionName: certificate.institutionId?.name || 'Institution',
+      institutionName: institution?.name || certificate.institutionId?.name || 'Institution',
+      institution,
     });
 
     await logAudit({

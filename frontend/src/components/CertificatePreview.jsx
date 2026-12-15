@@ -1,5 +1,6 @@
 import { verificationUrl } from '../utils/verifyUrl';
-import { qrPayloadForCertificate, qrPngApiUrl } from '../utils/qrCode';
+import { qrPngApiUrl } from '../utils/qrCode';
+import { certificateFontFamily } from '../utils/certificateFonts';
 import CopyCertificateId from './CopyCertificateId';
 
 export default function CertificatePreview({
@@ -8,6 +9,8 @@ export default function CertificatePreview({
   issueDate,
   institutionName = 'Issuing Institution',
   certificateId = 'VC-ID',
+  institutionLogoDataUrl,
+  fontStyle = 'Playfair Display',
   qrCodeDataUrl,
   compact = false,
   minimalFooter = false,
@@ -20,16 +23,21 @@ export default function CertificatePreview({
       })
     : '—';
 
-  const displayId = qrPayloadForCertificate(certificateId) || 'VC-ID';
-  const verifyPagePath = verificationUrl(displayId);
-  const qrSrc = qrPngApiUrl(displayId) || qrCodeDataUrl || null;
+  const displayId = String(certificateId || '').trim().toUpperCase() || 'VC-ID';
+  const isPreview = displayId === 'PREVIEW';
+  const verifyPagePath = verificationUrl(isPreview ? '' : displayId);
+  const qrSrc = !isPreview ? qrCodeDataUrl || qrPngApiUrl(displayId) : null;
   const scannable = Boolean(qrSrc);
+  const font = certificateFontFamily(fontStyle);
 
   return (
-    <div className={`cert-preview ${compact ? 'cert-preview-compact' : ''}`}>
+    <div className={`cert-preview ${compact ? 'cert-preview-compact' : ''}`} style={{ '--cert-font': font }}>
       <div className="cert-preview-frame">
-        <motionDecor />
+        <DecorCorners />
         <div className="cert-preview-inner">
+          {institutionLogoDataUrl && (
+            <img src={institutionLogoDataUrl} alt="" className="cert-college-logo" />
+          )}
           <div className="cert-brand">
             <span className="cert-shield">✓</span>
             <span>VerifiChain</span>
@@ -38,12 +46,14 @@ export default function CertificatePreview({
           <h2 className="cert-heading">CERTIFICATE</h2>
           <h3 className="cert-subheading">OF ACHIEVEMENT</h3>
           <p className="cert-label">THIS CERTIFICATE IS PROUDLY PRESENTED TO</p>
-          <p className="cert-recipient">{recipientName}</p>
+          <p className="cert-recipient cert-font-body">{recipientName}</p>
           <p className="cert-label">HAS SUCCESSFULLY COMPLETED THE PROGRAM</p>
-          <p className="cert-program">{programTitle}</p>
+          <p className="cert-program cert-font-body">{programTitle}</p>
           <p className="cert-date">ON {formattedDate.toUpperCase()}</p>
           <p className="cert-issuer">Issued by {institutionName}</p>
-          <p className="cert-id">ID: {displayId}</p>
+          <p className="cert-id">
+            ID: <strong>{displayId}</strong>
+          </p>
         </div>
         <div className="cert-qr-block">
           {scannable ? (
@@ -51,32 +61,33 @@ export default function CertificatePreview({
               src={qrSrc}
               width={128}
               height={128}
-              alt={`QR code contains certificate ID ${displayId}`}
+              alt={`QR code for certificate ${displayId}`}
               className="cert-qr-image"
             />
           ) : (
-            <motionQrPlaceholder />
+            <QrPlaceholder />
           )}
-          <span>SCAN FOR ID</span>
-          <small className="cert-qr-id">{displayId === 'PREVIEW' ? 'Issued after Generate' : displayId}</small>
+          <span className="cert-qr-label">SCAN FOR ID</span>
+          <code className="cert-qr-id">{isPreview ? 'ID after issue' : displayId}</code>
         </div>
       </div>
-      {displayId !== 'PREVIEW' && !minimalFooter && <CopyCertificateId certificateId={displayId} />}
-      {displayId !== 'PREVIEW' && !minimalFooter && scannable && (
-        <p className="cert-scan-id-hint">
-          QR contains: <strong>{displayId}</strong> (or a verify link if <code>PUBLIC_APP_URL</code> is your LAN IP)
+      {!isPreview && !minimalFooter && <CopyCertificateId certificateId={displayId} />}
+      {!isPreview && !minimalFooter && (
+        <p className="cert-verify-hint muted small">
+          Verify: enter <strong>{displayId}</strong> on the portal or scan QR (contains ID text or verify link).
+          {!scannable && ' QR loads after issue.'}
         </p>
       )}
-      {displayId !== 'PREVIEW' && !minimalFooter && (
+      {!isPreview && !minimalFooter && verifyPagePath && (
         <p className="cert-verify-hint muted small">
-          Or paste the ID on Verify. Web link: <span className="mono-inline">{verifyPagePath}</span>
+          Web: <span className="mono-inline">{verifyPagePath}</span>
         </p>
       )}
     </div>
   );
 }
 
-function motionDecor() {
+function DecorCorners() {
   return (
     <>
       <div className="cert-corner cert-corner-tr" />
@@ -85,10 +96,10 @@ function motionDecor() {
   );
 }
 
-function motionQrPlaceholder() {
+function QrPlaceholder() {
   return (
     <div className="cert-qr-placeholder" aria-hidden>
-      <span>QR after issue</span>
+      <span>QR</span>
     </div>
   );
 }

@@ -330,12 +330,53 @@
       "name": "5 — Student (login student first)",
       "item": [
         {
+          "name": "POST Login Student (seed)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.success) console.log('Student login JSON:', JSON.stringify(j, null, 2));",
+                  "if (j.data && j.data.token) {",
+                  "  pm.collectionVariables.set('token', j.data.token);",
+                  "  pm.environment.set('token', j.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"student@example.com\",\n  \"password\": \"ChangeMe!123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
           "name": "GET Student dashboard",
           "request": { "method": "GET", "url": "{{baseUrl}}/api/student/dashboard" }
         },
         {
           "name": "GET My certificates",
           "request": { "method": "GET", "url": "{{baseUrl}}/api/student/certificates" }
+        },
+        {
+          "name": "GET Search certificates (q)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/student/certificates?q=VC-DEMO",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "student", "certificates"],
+              "query": [{ "key": "q", "value": "VC-DEMO" }]
+            }
+          }
         },
         {
           "name": "GET Certificate detail",

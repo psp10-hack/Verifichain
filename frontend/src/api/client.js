@@ -27,6 +27,22 @@ export async function api(path, { method = 'GET', body, token } = {}) {
   return data;
 }
 
+export async function apiForm(path, { method = 'POST', formData, token } = {}) {
+  const headers = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(`/api${path}`, {
+    method,
+    headers,
+    credentials: 'include',
+    body: formData,
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new Error(data?.message || res.statusText);
+  }
+  return data;
+}
+
 export async function downloadWithAuth(path, token, filename) {
   const res = await fetch(`/api${path}`, {
     credentials: 'include',

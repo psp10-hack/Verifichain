@@ -567,6 +567,23 @@ td {
   font-size: 1.85rem;
 }
 
+.issue-logo-panel {
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+  background: #f8fafc;
+}
+
+.issue-logo-title {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+}
+
+.issue-logo-thumb {
+  max-height: 48px;
+  margin: 0.5rem 0;
+  display: block;
+}
+
 .issue-export-card {
   margin-bottom: 1.5rem;
   padding: 1.25rem 1.5rem;
@@ -741,8 +758,11 @@ td {
   margin: 0.75rem 0 0.25rem;
 }
 
+.cert-font-body {
+  font-family: var(--cert-font, Georgia, serif);
+}
+
 .cert-recipient {
-  font-family: 'Brush Script MT', cursive, serif;
   font-size: 1.75rem;
   color: #2563eb;
   margin: 0;
@@ -769,6 +789,30 @@ td {
   transform: translateY(-50%);
   text-align: center;
   z-index: 2;
+}
+
+.cert-college-logo {
+  max-height: 56px;
+  max-width: 160px;
+  object-fit: contain;
+  margin: 0 auto 0.5rem;
+  display: block;
+}
+
+.cert-qr-label {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin-top: 0.35rem;
+}
+
+.cert-qr-id {
+  display: block;
+  font-size: 0.62rem;
+  word-break: break-all;
+  margin-top: 0.2rem;
+  color: #0f172a;
 }
 
 .cert-qr-block img,

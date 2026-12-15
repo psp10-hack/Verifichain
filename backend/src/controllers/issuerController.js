@@ -61,9 +61,63 @@ export async function issuerDashboard(req, res, next) {
   }
 }
 
-export async function certificateFormOptions(_req, res) {
+export async function certificateFormOptions(req, res) {
   const { EVENT_COURSES, FONT_STYLES } = await import('../config/certificateOptions.js');
-  return ok(res, { events: EVENT_COURSES, fontStyles: FONT_STYLES });
+  let institutionName = '';
+  let logoDataUrl = null;
+  if (req.user.institutionId) {
+    const inst = await Institution.findById(req.user.institutionId).select('name logoContentType logoData');
+    institutionName = inst?.name || '';
+    if (inst?.logoData?.length && inst.logoContentType) {
+      logoDataUrl = `data:${inst.logoContentType};base64,${inst.logoData.toString('base64')}`;
+    }
+  }
+  return ok(res, {
+    events: EVENT_COURSES,
+    fontStyles: FONT_STYLES,
+    allowCustomEvent: true,
+    institutionName,
+    logoDataUrl,
+  });
+}
+
+export async function getInstitutionBranding(req, res, next) {
+  try {
+    const institution = await Institution.findById(req.user.institutionId).select('name logoContentType logoData');
+    if (!institution) return fail(res, 'Institution not found', 404);
+    let logoDataUrl = null;
+    if (institution.logoData?.length && institution.logoContentType) {
+      logoDataUrl = `data:${institution.logoContentType};base64,${institution.logoData.toString('base64')}`;
+    }
+    return ok(res, {
+      name: institution.name,
+      logoDataUrl,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function uploadInstitutionLogo(req, res, next) {
+  try {
+    const institution = await ensureApprovedIssuer(req, res);
+    if (!institution) return undefined;
+    if (!req.file) return fail(res, 'Upload a PNG, JPEG, or WebP logo');
+    await Institution.findByIdAndUpdate(institution._id, {
+      logoContentType: req.file.mimetype,
+      logoData: req.file.buffer,
+    });
+    await logAudit({
+      userId: req.user._id,
+      action: 'INSTITUTION_LOGO_UPDATED',
+      institutionId: institution._id,
+      ipAddress: req.ip,
+    });
+    const logoDataUrl = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
+    return ok(res, { message: 'Logo saved. It appears on new certificates and PDF downloads.', logoDataUrl });
+  } catch (err) {
+    next(err);
+  }
 }
 
 export async function issueCertificate(req, res, next) {
@@ -244,9 +298,14 @@ export async function downloadPdf(req, res, next) {
 
     if (!certificate) return fail(res, 'Certificate not found', 404);
 
+    const institution = await Institution.findById(certificate.institutionId._id).select(
+      'name logoContentType logoData'
+    );
+
     const pdf = await buildCertificatePdf({
       certificate,
-      institutionName: certificate.institutionId.name,
+      institutionName: institution?.name || certificate.institutionId.name,
+      institution,
     });
 
     await logAudit({
