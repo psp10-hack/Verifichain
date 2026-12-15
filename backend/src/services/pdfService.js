@@ -46,8 +46,8 @@ export async function buildCertificatePdf({ certificate, institutionName }) {
     const verifyUrl = verificationUrl(certificate.certificateId);
     const qrData = qrPayload(certificate.certificateId);
     doc.fontSize(10).fillColor('#111').text(`Certificate ID: ${certificate.certificateId}`, 80, doc.page.height - 120);
-    doc.fontSize(8).fillColor('#666').text('Scan QR — your phone will show this ID. Paste it on the verify page.', 80);
-    doc.fontSize(8).text(`Or open: ${verifyUrl}`, { link: verifyUrl });
+    doc.fontSize(8).fillColor('#666').text('Scan QR — your phone will show this certificate ID. Paste it on the verify page.', 80);
+    doc.fontSize(7).fillColor('#888').text(`Web verify (optional): ${verifyUrl}`, { link: verifyUrl });
 
     QRCode.toBuffer(qrData, { margin: 1, width: 140 })
       .then((qrBuf) => {

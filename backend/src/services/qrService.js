@@ -12,7 +12,7 @@ export function verificationUrl(certificateId) {
  * Users can paste the ID on the verify page or open the printed URL below the QR.
  */
 export function qrPayload(certificateId) {
-  return String(certificateId).trim();
+  return String(certificateId).trim().toUpperCase();
 }
 
 export async function generateQrDataUrl(certificateId) {

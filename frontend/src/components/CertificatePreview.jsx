@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { verificationUrl } from '../utils/verifyUrl';
+import { qrDataUrlForCertificate } from '../utils/qrCode';
 
 export default function CertificatePreview({
   recipientName = 'Recipient Name',
@@ -9,6 +11,22 @@ export default function CertificatePreview({
   qrCodeDataUrl,
   compact = false,
 }) {
+  const [localQr, setLocalQr] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (qrCodeDataUrl) {
+      setLocalQr(qrCodeDataUrl);
+      return;
+    }
+    qrDataUrlForCertificate(certificateId).then((url) => {
+      if (!cancelled) setLocalQr(url);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [certificateId, qrCodeDataUrl]);
+
   const formattedDate = issueDate
     ? new Date(issueDate).toLocaleDateString('en-IN', {
         year: 'numeric',
@@ -17,7 +35,8 @@ export default function CertificatePreview({
       })
     : '—';
 
-  const verifyLink = verificationUrl(certificateId);
+  const verifyPagePath = verificationUrl(certificateId);
+  const displayId = String(certificateId).toUpperCase();
 
   return (
     <div className={`cert-preview ${compact ? 'cert-preview-compact' : ''}`}>
@@ -37,18 +56,23 @@ export default function CertificatePreview({
           <p className="cert-program">{programTitle}</p>
           <p className="cert-date">ON {formattedDate.toUpperCase()}</p>
           <p className="cert-issuer">Issued by {institutionName}</p>
-          <p className="cert-id">ID: {certificateId}</p>
+          <p className="cert-id">ID: {displayId}</p>
         </div>
         <div className="cert-qr-block">
-          {qrCodeDataUrl ? (
-            <img src={qrCodeDataUrl} alt="Scan to verify" />
+          {localQr ? (
+            <img src={localQr} alt={`QR code: certificate ID ${displayId}`} />
           ) : (
-            <motionQr canvasLink={verifyLink} />
+            <motionQrPlaceholder />
           )}
           <span>SCAN FOR ID</span>
-          <small className="cert-qr-id">{certificateId}</small>
+          <small className="cert-qr-id">{displayId === 'PREVIEW' ? 'Generated on issue' : displayId}</small>
         </div>
       </div>
+      {displayId !== 'PREVIEW' && (
+        <p className="cert-verify-hint muted small">
+          Phone scan shows ID only. Verify on the web: <span className="mono-inline">{verifyPagePath}</span>
+        </p>
+      )}
     </div>
   );
 }
@@ -62,10 +86,6 @@ function motionDecor() {
   );
 }
 
-function motionQr({ canvasLink }) {
-  return (
-    <div className="cert-qr-placeholder" title={canvasLink}>
-      QR
-    </div>
-  );
+function motionQrPlaceholder() {
+  return <div className="cert-qr-placeholder">QR</div>;
 }

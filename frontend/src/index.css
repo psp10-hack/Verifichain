@@ -750,6 +750,19 @@ td {
   margin: 0.2rem auto 0;
 }
 
+.cert-verify-hint {
+  margin-top: 0.75rem;
+  max-width: 520px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.mono-inline {
+  font-family: ui-monospace, monospace;
+  font-size: 0.85em;
+  word-break: break-all;
+}
+
 .cert-qr-placeholder {
   width: 80px;
   height: 80px;
