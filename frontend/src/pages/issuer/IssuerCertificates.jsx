@@ -7,6 +7,7 @@ export default function IssuerCertificates() {
   const { token } = useAuth();
   const [q, setQ] = useState('');
   const [items, setItems] = useState([]);
+  const [message, setMessage] = useState('');
 
   const load = () => {
     const query = q ? `?q=${encodeURIComponent(q)}` : '';
@@ -17,9 +18,26 @@ export default function IssuerCertificates() {
     load();
   }, [token]);
 
+  const quickRevoke = async (certificateId) => {
+    const id = certificateId.toUpperCase();
+    if (!window.confirm(`Revoke ${id}?`)) return;
+    try {
+      await api(`/issuer/certificates/${encodeURIComponent(id)}/revoke`, {
+        method: 'POST',
+        body: { reason: 'Revoked from certificate list' },
+        token,
+      });
+      setMessage(`Revoked ${id}`);
+      load();
+    } catch (err) {
+      window.alert(err.message || 'Revoke failed');
+    }
+  };
+
   return (
     <div className="page-block">
       <h2 className="section-title">Certificates issued by your institution</h2>
+      {message && <p className="alert alert-success">{message}</p>}
       <form className="toolbar" onSubmit={(e) => { e.preventDefault(); load(); }}>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter certificates" />
         <button type="submit" className="btn btn-secondary btn-sm">Apply</button>
@@ -42,8 +60,13 @@ export default function IssuerCertificates() {
                 <td>{c.recipientName}</td>
                 <td>{c.title}</td>
                 <td>{c.status}</td>
-                <td>
-                  <Link to={`/issuer/certificates/${c.certificateId}`}>Details</Link>
+                <td className="table-actions">
+                  <Link to={`/issuer/certificates/${encodeURIComponent(c.certificateId)}`}>Details</Link>
+                  {c.status !== 'revoked' && (
+                    <button type="button" className="link link-danger" onClick={() => quickRevoke(c.certificateId)}>
+                      Revoke
+                    </button>
+                  )}
                 </td>
               </tr>
             ))}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { api } from '../../api/client';
+import { api, downloadWithAuth } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import CertificatePreview from '../../components/CertificatePreview';
 
@@ -193,24 +193,31 @@ function IssueSuccess({ cert, qr, verifyUrl, onList }) {
         qrCodeDataUrl={qr}
       />
       <p className="muted small center">{verifyUrl}</p>
-      <motionBtnRow onList={onList} certId={cert.certificateId} />
+      <motionBtnRow
+        onList={onList}
+        certId={cert.certificateId}
+        onDownload={() => downloadWithAuth(`/verify/${encodeURIComponent(cert.certificateId)}/pdf`, null, `${cert.certificateId}.pdf`)}
+      />
     </div>
   );
 }
 
-function motionBtnRow({ onList, certId }) {
+function motionBtnRow({ onList, certId, onDownload }) {
   return (
-    <motionBtnRowInner onList={onList} certId={certId} />
+    <motionBtnRowInner onList={onList} certId={certId} onDownload={onDownload} />
   );
 }
 
-function motionBtnRowInner({ onList, certId }) {
+function motionBtnRowInner({ onList, certId, onDownload }) {
   return (
     <div className="actions-row center">
-      <button type="button" className="btn btn-primary" onClick={onList}>
+      <button type="button" className="btn btn-primary" onClick={onDownload}>
+        Download PDF
+      </button>
+      <button type="button" className="btn btn-secondary" onClick={onList}>
         View all certificates
       </button>
-      <Link to={`/verify/${certId}`} className="btn btn-secondary">
+      <Link to={`/verify/${encodeURIComponent(certId)}`} className="btn btn-secondary">
         Open verification page
       </Link>
     </div>

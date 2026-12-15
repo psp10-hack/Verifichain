@@ -45,7 +45,8 @@ export default function CertificatePreview({
           ) : (
             <motionQr canvasLink={verifyLink} />
           )}
-          <span>SCAN TO VERIFY</span>
+          <span>SCAN FOR ID</span>
+          <small className="cert-qr-id">{certificateId}</small>
         </div>
       </div>
     </div>

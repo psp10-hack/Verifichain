@@ -5,6 +5,7 @@ import { computeIntegrityHash } from '../services/cryptoService.js';
 import { generateQrDataUrl, verificationUrl } from '../services/qrService.js';
 import { buildCertificatePdf } from '../services/pdfService.js';
 import { logAudit } from '../services/auditService.js';
+import { revokeCertificateRecord } from '../services/certificateRevokeService.js';
 import { ok, fail } from '../utils/apiResponse.js';
 
 async function ensureApprovedIssuer(req, res) {
@@ -175,8 +176,9 @@ export async function listInstitutionCertificates(req, res, next) {
 
 export async function getCertificate(req, res, next) {
   try {
+    const certId = decodeURIComponent(req.params.certificateId).trim().toUpperCase();
     const certificate = await Certificate.findOne({
-      certificateId: req.params.certificateId,
+      certificateId: certId,
       institutionId: req.user.institutionId,
     }).populate('institutionId', 'name status');
 
@@ -189,34 +191,22 @@ export async function getCertificate(req, res, next) {
 
 export async function revokeCertificate(req, res, next) {
   try {
+    const certId = decodeURIComponent(req.params.certificateId).trim().toUpperCase();
     const { reason } = req.body;
     const certificate = await Certificate.findOne({
-      certificateId: req.params.certificateId,
+      certificateId: certId,
       institutionId: req.user.institutionId,
     });
 
-    if (!certificate) return fail(res, 'Certificate not found', 404);
-    if (certificate.status === 'revoked') {
-      return fail(res, 'Certificate is already revoked');
-    }
-
-    certificate.status = 'revoked';
-    certificate.revokedAt = new Date();
-    certificate.revocationReason = reason || 'Revoked by issuer';
-    certificate.revokedByUserId = req.user._id;
-    await certificate.save();
-
-    await logAudit({
+    const updated = await revokeCertificateRecord({
+      certificate,
+      reason: reason || 'Revoked by issuer',
       userId: req.user._id,
-      action: 'CERTIFICATE_REVOKED',
-      certificateId: certificate.certificateId,
-      institutionId: req.user.institutionId,
-      details: { reason: certificate.revocationReason },
       ipAddress: req.ip,
     });
-
-    return ok(res, certificate);
+    return ok(res, updated);
   } catch (err) {
+    if (err.status) return fail(res, err.message, err.status);
     next(err);
   }
 }

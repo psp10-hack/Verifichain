@@ -1,5 +1,5 @@
 import PDFDocument from 'pdfkit';
-import { verificationUrl } from './qrService.js';
+import { verificationUrl, qrPayload } from './qrService.js';
 import QRCode from 'qrcode';
 
 export async function buildCertificatePdf({ certificate, institutionName }) {
@@ -44,11 +44,16 @@ export async function buildCertificatePdf({ certificate, institutionName }) {
     doc.text(`Certificate ID: ${certificate.certificateId}`);
 
     const verifyUrl = verificationUrl(certificate.certificateId);
-    doc.fontSize(9).fillColor('#666').text(`Verify at: ${verifyUrl}`, { link: verifyUrl });
+    const qrData = qrPayload(certificate.certificateId);
+    doc.fontSize(10).fillColor('#111').text(`Certificate ID: ${certificate.certificateId}`, 80, doc.page.height - 120);
+    doc.fontSize(8).fillColor('#666').text('Scan QR — your phone will show this ID. Paste it on the verify page.', 80);
+    doc.fontSize(8).text(`Or open: ${verifyUrl}`, { link: verifyUrl });
 
-    QRCode.toBuffer(verifyUrl, { margin: 1, width: 120 })
+    QRCode.toBuffer(qrData, { margin: 1, width: 140 })
       .then((qrBuf) => {
-        doc.image(qrBuf, w - 170, doc.page.height - 150, { width: 90 });
+        const qrY = doc.page.height - 165;
+        doc.image(qrBuf, w - 175, qrY, { width: 95 });
+        doc.fontSize(7).fillColor('#333').text('SCAN FOR ID', w - 175, qrY + 98, { width: 95, align: 'center' });
         doc.end();
       })
       .catch(reject);

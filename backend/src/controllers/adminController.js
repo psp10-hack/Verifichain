@@ -158,6 +158,25 @@ export async function listAllCertificates(req, res) {
   return ok(res, items);
 }
 
+export async function revokeCertificate(req, res, next) {
+  try {
+    const { revokeCertificateRecord } = await import('../services/certificateRevokeService.js');
+    const certId = decodeURIComponent(req.params.certificateId).trim().toUpperCase();
+    const { reason } = req.body;
+    const certificate = await Certificate.findOne({ certificateId: certId });
+    const updated = await revokeCertificateRecord({
+      certificate,
+      reason: reason || 'Revoked by administrator',
+      userId: req.user._id,
+      ipAddress: req.ip,
+    });
+    return ok(res, updated);
+  } catch (err) {
+    if (err.status) return fail(res, err.message, err.status);
+    next(err);
+  }
+}
+
 export async function listAuditLogs(req, res) {
   const limit = Math.min(Number(req.query.limit) || 100, 500);
   const items = await AuditLog.find().sort({ createdAt: -1 }).limit(limit).populate('userId', 'email fullName role');

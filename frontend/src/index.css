@@ -741,6 +741,15 @@ td {
   margin-top: 0.35rem;
 }
 
+.cert-qr-id {
+  display: block;
+  font-size: 0.5rem;
+  font-weight: 600;
+  word-break: break-all;
+  max-width: 90px;
+  margin: 0.2rem auto 0;
+}
+
 .cert-qr-placeholder {
   width: 80px;
   height: 80px;
@@ -787,6 +796,71 @@ td {
   border: 1px solid #cbd5e1;
   border-radius: 12px;
   font-size: 1rem;
+}
+
+.verify-upload {
+  margin: 1rem 0 1.5rem;
+  text-align: center;
+}
+
+.verify-upload h3 {
+  margin-bottom: 0.35rem;
+  font-size: 1.1rem;
+}
+
+.btn-upload {
+  display: inline-block;
+  margin-top: 0.75rem;
+  cursor: pointer;
+}
+
+.credential-id-display {
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+}
+
+.credential-id-display code {
+  font-size: 0.9rem;
+}
+
+.revoke-panel {
+  margin-top: 1.25rem;
+}
+
+.revoke-panel label {
+  display: block;
+  margin: 0.75rem 0;
+}
+
+.revoke-panel input {
+  width: 100%;
+  margin-top: 0.35rem;
+}
+
+.badge-revoked {
+  display: inline-block;
+  padding: 0.5rem 0.75rem;
+  background: #fef2f2;
+  color: #991b1b;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+}
+
+.link-danger {
+  color: #b91c1c;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
 }
 
 .btn-verify {

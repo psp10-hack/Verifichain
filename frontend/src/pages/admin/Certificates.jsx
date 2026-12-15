@@ -7,6 +7,8 @@ export default function AdminCertificates() {
   const { token } = useAuth();
   const [q, setQ] = useState('');
   const [items, setItems] = useState([]);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
 
   const load = () => {
     const query = q ? `?q=${encodeURIComponent(q)}` : '';
@@ -17,13 +19,34 @@ export default function AdminCertificates() {
     load();
   }, [token]);
 
+  const revoke = async (certificateId) => {
+    const id = certificateId.toUpperCase();
+    const reason = window.prompt(`Reason to revoke ${id}:`, 'Revoked by administrator');
+    if (!reason) return;
+    setMessage('');
+    setError('');
+    try {
+      await api(`/admin/certificates/${encodeURIComponent(id)}/revoke`, {
+        method: 'POST',
+        body: { reason },
+        token,
+      });
+      setMessage(`Revoked ${id}`);
+      load();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
   return (
     <motionTitleBlock title="All certificates" subtitle="System-wide certificate records">
+      {message && <p className="alert alert-success">{message}</p>}
+      {error && <p className="alert alert-error">{error}</p>}
       <form className="toolbar" onSubmit={(e) => { e.preventDefault(); load(); }}>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by ID, name, or title" />
         <button type="submit" className="btn btn-secondary btn-sm">Search</button>
       </form>
-      <motionList items={items} />
+      <motionList items={items} onRevoke={revoke} />
     </motionTitleBlock>
   );
 }
@@ -40,7 +63,7 @@ function motionTitleBlock({ title, subtitle, children }) {
   );
 }
 
-function motionList({ items }) {
+function motionList({ items, onRevoke }) {
   return (
     <div className="card table-wrap">
       <table>
@@ -62,10 +85,15 @@ function motionList({ items }) {
               <td>{c.title}</td>
               <td>{c.institutionId?.name}</td>
               <td>{c.status}</td>
-              <td>
-                <Link to={`/verify/${c.certificateId}`} className="link">
+              <td className="table-actions">
+                <Link to={`/verify/${encodeURIComponent(c.certificateId)}`} className="link">
                   Verify
                 </Link>
+                {c.status !== 'revoked' && (
+                  <button type="button" className="link link-danger" onClick={() => onRevoke(c.certificateId)}>
+                    Revoke
+                  </button>
+                )}
               </td>
             </tr>
           ))}
