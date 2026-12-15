@@ -542,7 +542,340 @@ td {
   color: var(--navy);
 }
 
+/* —— Issue certificate (generator) —— */
+.issue-page {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.issue-hero {
+  text-align: center;
+  margin-bottom: 2rem;
+  padding: 2rem 1rem;
+  background: linear-gradient(135deg, #6d28d9 0%, #db2777 50%, #f472b6 100%);
+  border-radius: 16px;
+  color: #fff;
+}
+
+.issue-hero h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.85rem;
+}
+
+.issue-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.issue-form-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 12px 40px rgba(109, 40, 217, 0.12);
+  border-top: 4px solid #a855f7;
+}
+
+.issue-form-head {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.issue-icon {
+  font-size: 1.5rem;
+  background: #ede9fe;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+}
+
+.req {
+  color: #dc2626;
+}
+
+.hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.btn-issue {
+  width: 100%;
+  background: linear-gradient(90deg, #7c3aed, #db2777);
+  color: #fff;
+  border: none;
+  padding: 0.75rem;
+  border-radius: 10px;
+  font-weight: 700;
+  margin-top: 0.5rem;
+}
+
+/* —— Certificate preview card —— */
+.cert-preview {
+  margin: 1rem auto;
+}
+
+.cert-preview-frame {
+  position: relative;
+  background: #fff;
+  border: 2px solid #0d9488;
+  border-radius: 8px;
+  padding: 1.5rem 1rem 1rem;
+  min-height: 280px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+  overflow: hidden;
+}
+
+.cert-corner-tr {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 120px;
+  height: 80px;
+  background: linear-gradient(135deg, #0d9488 50%, #1e3a5f 50%);
+  clip-path: polygon(100% 0, 0 0, 100% 100%);
+}
+
+.cert-corner-bl {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100px;
+  height: 70px;
+  background: linear-gradient(315deg, #0d9488 40%, #1e3a5f 40%);
+  clip-path: polygon(0 100%, 0 0, 100% 100%);
+}
+
+.cert-preview-inner {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding-right: 100px;
+}
+
+.cert-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  font-weight: 800;
+  color: #1e3a5f;
+}
+
+.cert-shield {
+  background: #2563eb;
+  color: #fff;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  display: grid;
+  place-items: center;
+}
+
+.cert-heading {
+  margin: 0.5rem 0 0;
+  font-size: 1.6rem;
+  letter-spacing: 0.2em;
+  color: #0f172a;
+}
+
+.cert-subheading {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.35em;
+  color: #334155;
+}
+
+.cert-label {
+  font-size: 0.65rem;
+  color: #64748b;
+  margin: 0.75rem 0 0.25rem;
+}
+
+.cert-recipient {
+  font-family: 'Brush Script MT', cursive, serif;
+  font-size: 1.75rem;
+  color: #2563eb;
+  margin: 0;
+}
+
+.cert-program {
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0.35rem 0;
+}
+
+.cert-date,
+.cert-issuer,
+.cert-id {
+  font-size: 0.7rem;
+  color: #475569;
+  margin: 0.2rem 0;
+}
+
+.cert-qr-block {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: center;
+  z-index: 2;
+}
+
+.cert-qr-block img {
+  width: 80px;
+  height: 80px;
+  border: 4px solid #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.cert-qr-block span {
+  display: block;
+  font-size: 0.55rem;
+  font-weight: 700;
+  margin-top: 0.35rem;
+}
+
+.cert-qr-placeholder {
+  width: 80px;
+  height: 80px;
+  background: #f1f5f9;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+}
+
+.cert-preview-compact .cert-preview-frame {
+  min-height: 220px;
+  transform: scale(0.92);
+  transform-origin: top center;
+}
+
+.preview-label {
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 0.5rem;
+}
+
+/* —— Credential verification page —— */
+.credential-verify-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding-bottom: 1rem;
+}
+
+.credential-verify-header h1 {
+  color: #1e3a8a;
+  font-size: 2rem;
+  margin-bottom: 0.35rem;
+}
+
+.credential-verify-form {
+  display: flex;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+}
+
+.credential-verify-form input {
+  flex: 1;
+  padding: 0.85rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  font-size: 1rem;
+}
+
+.btn-verify {
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 0 1.25rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.credential-status {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+}
+
+.credential-status.valid {
+  background: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  color: #065f46;
+}
+
+.credential-status.invalid {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.status-icon {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.credential-issuer-box {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #eff6ff;
+  border: 1px solid #93c5fd;
+  padding: 1rem;
+  border-radius: 12px;
+  margin-bottom: 1.5rem;
+}
+
+/* —— Certificate management dashboard —— */
+.cert-mgmt-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.cert-mgmt-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.cert-mgmt-split {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.cert-mgmt-stats .stat-sub {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.row-click {
+  cursor: pointer;
+}
+
+.row-click:hover {
+  background: #f8fafc;
+}
+
 @media (max-width: 900px) {
+  .issue-layout,
+  .cert-mgmt-split {
+    grid-template-columns: 1fr;
+  }
+
   .hero-landing {
     grid-template-columns: 1fr;
   }

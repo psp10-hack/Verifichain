@@ -10,6 +10,9 @@ const certificateSchema = new mongoose.Schema(
     title: { type: String, required: true, trim: true },
     description: { type: String, default: '' },
     courseInfo: { type: String, default: '' },
+    eventCourse: { type: String, default: '' },
+    mobile: { type: String, default: '' },
+    fontStyle: { type: String, default: 'Playfair Display' },
     institutionId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Institution',

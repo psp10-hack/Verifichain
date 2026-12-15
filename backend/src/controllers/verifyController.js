@@ -1,5 +1,6 @@
 import { Certificate } from '../models/Certificate.js';
 import { evaluateCertificate, publicCertificateView } from '../services/verificationService.js';
+import { generateQrDataUrl } from '../services/qrService.js';
 import { logAudit } from '../services/auditService.js';
 import { ok } from '../utils/apiResponse.js';
 
@@ -12,10 +13,16 @@ export async function verifyPublic(req, res, next) {
     );
 
     const evaluation = await evaluateCertificate(certificate);
+    const view = certificate ? publicCertificateView(certificate) : null;
+    let qrCodeDataUrl = null;
+    if (certificate && evaluation.outcome === 'VALID') {
+      qrCodeDataUrl = await generateQrDataUrl(certificate.certificateId);
+    }
     const payload = {
       outcome: evaluation.outcome,
       message: evaluation.message,
-      certificate: certificate ? publicCertificateView(certificate) : null,
+      certificate: view,
+      qrCodeDataUrl,
     };
 
     await logAudit({

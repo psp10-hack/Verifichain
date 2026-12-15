@@ -10,7 +10,10 @@ export function canonicalCertificatePayload(fields) {
     institutionId: String(fields.institutionId),
     title: fields.title,
     description: fields.description || '',
-    courseInfo: fields.courseInfo || '',
+    courseInfo: fields.courseInfo || fields.eventCourse || '',
+    eventCourse: fields.eventCourse || fields.courseInfo || '',
+    mobile: fields.mobile || '',
+    fontStyle: fields.fontStyle || '',
     issueDate: formatDate(fields.issueDate),
     expiryDate: fields.expiryDate ? formatDate(fields.expiryDate) : '',
   };

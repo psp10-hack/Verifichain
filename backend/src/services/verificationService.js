@@ -26,6 +26,9 @@ export async function evaluateCertificate(certificate) {
     title: certificate.title,
     description: certificate.description,
     courseInfo: certificate.courseInfo,
+    eventCourse: certificate.eventCourse || certificate.courseInfo,
+    mobile: certificate.mobile || '',
+    fontStyle: certificate.fontStyle || '',
     issueDate: certificate.issueDate,
     expiryDate: certificate.expiryDate,
   });
@@ -73,11 +76,13 @@ export function publicCertificateView(certificate) {
   return {
     certificateId: certificate.certificateId,
     title: certificate.title,
-    courseInfo: certificate.courseInfo,
+    courseInfo: certificate.courseInfo || certificate.eventCourse,
+    eventCourse: certificate.eventCourse || certificate.courseInfo,
     recipientName: certificate.recipientName,
     issueDate: certificate.issueDate,
     expiryDate: certificate.expiryDate,
     institutionName: inst?.name || 'Unknown institution',
     status: certificate.status,
+    fontStyle: certificate.fontStyle,
   };
 }

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   issuerDashboard,
+  certificateFormOptions,
   issueCertificate,
   listInstitutionCertificates,
   getCertificate,
@@ -13,6 +14,7 @@ const router = Router();
 
 router.use(authenticate, requireRoles('issuer'));
 
+router.get('/certificate-options', certificateFormOptions);
 router.get('/dashboard', issuerDashboard);
 router.post('/certificates', issueCertificate);
 router.get('/certificates', listInstitutionCertificates);

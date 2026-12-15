@@ -2,38 +2,118 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
+import CertificatePreview from '../../components/CertificatePreview';
 
 export default function IssuerDashboard() {
   const { token } = useAuth();
   const [data, setData] = useState(null);
+  const [previewCert, setPreviewCert] = useState(null);
 
   useEffect(() => {
-    api('/issuer/dashboard', { token }).then((d) => setData(d.data));
+    api('/issuer/dashboard', { token }).then((d) => {
+      setData(d.data);
+      if (d.data.recent?.[0]) setPreviewCert(d.data.recent[0]);
+    });
   }, [token]);
 
-  if (!data) return <p className="muted">Loading issuer dashboard…</p>;
+  if (!data) return <p className="muted">Loading certificate management…</p>;
+
+  const { institution, stats, recent } = data;
 
   return (
-    <div className="page-block">
-      <h2 className="section-title">{data.institution.name}</h2>
-      <p className="page-subtitle">Institution certificate summary</p>
-      <section className="stat-grid">
+    <div className="cert-mgmt-page">
+      <header className="cert-mgmt-header">
+        <div>
+          <h1>Certificate Management</h1>
+          <p>Generate, manage and track calibration & achievement certificates.</p>
+        </div>
+        <div className="cert-mgmt-actions">
+          <Link to="/issuer/issue" className="btn btn-primary">
+            + Generate Certificate
+          </Link>
+          <Link to="/issuer/certificates" className="btn btn-secondary">
+            Export / List
+          </Link>
+        </div>
+      </header>
+
+      <section className="stat-grid cert-mgmt-stats">
         <article className="stat-card">
           <p className="stat-label">Total issued</p>
-          <p className="stat-value">{data.stats.total}</p>
+          <p className="stat-value">{stats.total}</p>
+          <span className="stat-sub">All time</span>
+        </article>
+        <article className="stat-card">
+          <p className="stat-label">This month</p>
+          <p className="stat-value">{stats.thisMonth}</p>
         </article>
         <article className="stat-card">
           <p className="stat-label">Active</p>
-          <p className="stat-value">{data.stats.active}</p>
+          <p className="stat-value">{stats.active}</p>
+        </article>
+        <article className="stat-card">
+          <p className="stat-label">QR verifications today</p>
+          <p className="stat-value">{stats.verificationToday}</p>
         </article>
         <article className="stat-card">
           <p className="stat-label">Revoked</p>
-          <p className="stat-value">{data.stats.revoked}</p>
+          <p className="stat-value">{stats.revoked}</p>
         </article>
       </section>
-      <Link to="/issuer/issue" className="btn btn-primary">
-        Issue new certificate
-      </Link>
+
+      <div className="cert-mgmt-split">
+        <div className="cert-mgmt-preview">
+          <h3>Certificate preview</h3>
+          {previewCert ? (
+            <CertificatePreview
+              recipientName={previewCert.recipientName}
+              programTitle={previewCert.title}
+              issueDate={previewCert.issueDate}
+              institutionName={institution.name}
+              certificateId={previewCert.certificateId}
+              compact
+            />
+          ) : (
+            <p className="muted">Issue your first certificate to see a preview.</p>
+          )}
+        </div>
+        <motionRecentTable recent={recent} setPreviewCert={setPreviewCert} />
+      </div>
+    </div>
+  );
+}
+
+function motionRecentTable({ recent, setPreviewCert }) {
+  return (
+    <div className="card table-wrap cert-recent">
+      <h3>Recent certificates</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>ID & program</th>
+            <th>Recipient</th>
+            <th>Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {recent.map((c) => (
+            <tr key={c._id} onClick={() => setPreviewCert(c)} className="row-click">
+              <td>
+                <strong>{c.certificateId}</strong>
+                <br />
+                <span className="muted small">{c.title}</span>
+              </td>
+              <td>{c.recipientName}</td>
+              <td>{new Date(c.issueDate).toLocaleDateString()}</td>
+              <td>
+                <span className={`badge badge-${c.status}`}>{c.status}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {recent.length === 0 && <p className="empty">No certificates yet.</p>}
     </div>
   );
 }

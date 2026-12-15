@@ -26,15 +26,38 @@ export async function issuerDashboard(req, res, next) {
     if (!institution) return;
 
     const institutionId = req.user.institutionId;
-    const [total, active, revoked] = await Promise.all([
+    const startOfMonth = new Date();
+    startOfMonth.setDate(1);
+    startOfMonth.setHours(0, 0, 0, 0);
+    const startOfDay = new Date();
+    startOfDay.setHours(0, 0, 0, 0);
+
+    const { AuditLog } = await import('../models/AuditLog.js');
+    const [total, active, revoked, thisMonth, recent] = await Promise.all([
       Certificate.countDocuments({ institutionId }),
       Certificate.countDocuments({ institutionId, status: 'active' }),
       Certificate.countDocuments({ institutionId, status: 'revoked' }),
+      Certificate.countDocuments({ institutionId, createdAt: { $gte: startOfMonth } }),
+      Certificate.find({ institutionId }).sort({ createdAt: -1 }).limit(8),
     ]);
-    return ok(res, { institution, stats: { total, active, revoked } });
+    const verificationToday = await AuditLog.countDocuments({
+      action: 'VERIFICATION_REQUEST',
+      createdAt: { $gte: startOfDay },
+    });
+
+    return ok(res, {
+      institution,
+      stats: { total, active, revoked, thisMonth, verificationToday },
+      recent,
+    });
   } catch (err) {
     next(err);
   }
+}
+
+export async function certificateFormOptions(_req, res) {
+  const { EVENT_COURSES, FONT_STYLES } = await import('../config/certificateOptions.js');
+  return ok(res, { events: EVENT_COURSES, fontStyles: FONT_STYLES });
 }
 
 export async function issueCertificate(req, res, next) {
@@ -48,12 +71,22 @@ export async function issueCertificate(req, res, next) {
       title,
       description,
       courseInfo,
+      eventCourse,
+      mobile,
+      fontStyle,
       issueDate,
       expiryDate,
     } = req.body;
 
-    if (!recipientName || !recipientEmail || !title || !issueDate) {
-      return fail(res, 'Recipient name, email, title, and issue date are required');
+    const program = eventCourse || courseInfo || '';
+    const certTitle = title || program;
+
+    if (!recipientName || !recipientEmail || !certTitle || !issueDate) {
+      return fail(res, 'Name, email, event/course, and completion date are required');
+    }
+
+    if (mobile && !/^\d{10}$/.test(String(mobile).replace(/\s/g, ''))) {
+      return fail(res, 'Mobile number must be 10 digits');
     }
 
     const certificateId = generateCertificateId();
@@ -65,9 +98,12 @@ export async function issueCertificate(req, res, next) {
       recipientName,
       recipientEmail,
       institutionId: institution._id,
-      title,
+      title: certTitle,
       description,
-      courseInfo,
+      courseInfo: program,
+      eventCourse: program,
+      mobile: mobile || '',
+      fontStyle: fontStyle || 'Playfair Display',
       issueDate: issue,
       expiryDate: expiry,
     });
@@ -76,9 +112,12 @@ export async function issueCertificate(req, res, next) {
       certificateId,
       recipientName,
       recipientEmail,
-      title,
+      title: certTitle,
       description: description || '',
-      courseInfo: courseInfo || '',
+      courseInfo: program,
+      eventCourse: program,
+      mobile: mobile || '',
+      fontStyle: fontStyle || 'Playfair Display',
       institutionId: institution._id,
       issuedByUserId: req.user._id,
       issueDate: issue,
