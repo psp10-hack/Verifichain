@@ -10,6 +10,7 @@
     "test": "npm test --prefix backend",
     "seed": "npm run seed --prefix backend",
     "reseed": "npm run seed --prefix backend -- --force",
+    "repair-hashes": "npm run repair-hashes --prefix backend",
     "demo:api": "bash scripts/demo-api.sh",
     "ports:free": "bash scripts/free-ports.sh"
   },

@@ -8,6 +8,7 @@
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
     "seed": "node scripts/seed.js",
+    "repair-hashes": "node scripts/repairIntegrityHashes.js",
     "test": "vitest run"
   },
   "dependencies": {
