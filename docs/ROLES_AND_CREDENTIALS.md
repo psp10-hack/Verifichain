@@ -55,9 +55,14 @@
 
 ### Download PDF (detail)
 
-- **Public:** `GET /api/verify/:certificateId/pdf` — works for **VALID** or **EXPIRED** credentials (button on Verify page and issuer detail).
-- **Student:** may also use `/api/student/certificates/:id/pdf` when logged in.
-- **Issuer:** authenticated PDF route for their institution (`/api/issuer/certificates/:id/pdf`).
+Each role downloads from its own dashboard — **no need to use public Verify first**:
+
+| Role | Where in the app | API |
+|------|------------------|-----|
+| **Issuer** | After issue, Dashboard recent list, **Certificates** → Download / Details | `GET /api/issuer/certificates/:id/pdf` |
+| **Student** | **My certificates** card or details | `GET /api/student/certificates/:id/pdf` |
+| **Admin** | **Certificates** list → Download PDF | `GET /api/admin/certificates/:id/pdf` |
+| **Guest** | **Verify** page (valid/expired only) | `GET /api/verify/:id/pdf` |
 
 ### Revoke (detail)
 

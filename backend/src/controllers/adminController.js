@@ -4,6 +4,7 @@ import { User } from '../models/User.js';
 import { Certificate } from '../models/Certificate.js';
 import { AuditLog } from '../models/AuditLog.js';
 import { logAudit } from '../services/auditService.js';
+import { buildCertificatePdf } from '../services/pdfService.js';
 import { ok, fail } from '../utils/apiResponse.js';
 
 export async function dashboardStats(_req, res) {
@@ -156,6 +157,32 @@ export async function listAllCertificates(req, res) {
     .sort({ createdAt: -1 })
     .limit(200);
   return ok(res, items);
+}
+
+export async function downloadCertificatePdf(req, res, next) {
+  try {
+    const certId = decodeURIComponent(req.params.certificateId).trim().toUpperCase();
+    const certificate = await Certificate.findOne({ certificateId: certId }).populate('institutionId', 'name');
+    if (!certificate) return fail(res, 'Certificate not found', 404);
+
+    const pdf = await buildCertificatePdf({
+      certificate,
+      institutionName: certificate.institutionId?.name || 'Institution',
+    });
+
+    await logAudit({
+      userId: req.user._id,
+      action: 'CERTIFICATE_DOWNLOAD',
+      certificateId: certId,
+      ipAddress: req.ip,
+    });
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${certId}.pdf"`);
+    return res.send(pdf);
+  } catch (err) {
+    next(err);
+  }
 }
 
 export async function revokeCertificate(req, res, next) {

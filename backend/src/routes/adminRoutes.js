@@ -9,6 +9,7 @@ import {
   setUserActive,
   listAllCertificates,
   revokeCertificate,
+  downloadCertificatePdf,
   listAuditLogs,
 } from '../controllers/adminController.js';
 import { authenticate, requireRoles } from '../middleware/auth.js';
@@ -25,6 +26,7 @@ router.post('/issuers', createIssuer);
 router.get('/users', listUsers);
 router.patch('/users/:id/active', setUserActive);
 router.get('/certificates', listAllCertificates);
+router.get('/certificates/:certificateId/pdf', downloadCertificatePdf);
 router.post('/certificates/:certificateId/revoke', revokeCertificate);
 router.get('/audit-logs', listAuditLogs);
 

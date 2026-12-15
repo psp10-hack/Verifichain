@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import DownloadCertificateButton from '../../components/DownloadCertificateButton';
 import { api } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import CertificatePreview from '../../components/CertificatePreview';

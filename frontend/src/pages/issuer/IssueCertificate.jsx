@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { api, downloadWithAuth } from '../../api/client';
+import { api } from '../../api/client';
+import DownloadCertificateButton from '../../components/DownloadCertificateButton';
 import { useAuth } from '../../context/AuthContext';
 import CertificatePreview from '../../components/CertificatePreview';
 
@@ -178,13 +179,6 @@ export default function IssueCertificate() {
 }
 
 function IssueSuccess({ cert, qr, verifyUrl, onList }) {
-  const exportPdf = () =>
-    downloadWithAuth(
-      `/verify/${encodeURIComponent(cert.certificateId)}/pdf`,
-      null,
-      `${cert.certificateId}.pdf`
-    );
-
   return (
     <div className="issue-page issue-success-page">
       <div className="issue-hero">
@@ -197,7 +191,15 @@ function IssueSuccess({ cert, qr, verifyUrl, onList }) {
       <div className="issue-export-card card">
         <h2 className="issue-export-title">Export issued certificate</h2>
         <p className="muted small">Save a PDF copy to share or print.</p>
-        <motionBtnRow onList={onList} certId={cert.certificateId} onDownload={exportPdf} />
+        <div className="actions-row center">
+          <DownloadCertificateButton certificateId={cert.certificateId} role="issuer" className="btn btn-primary" label="Download PDF" />
+          <button type="button" className="btn btn-secondary" onClick={onList}>
+            View all certificates
+          </button>
+          <Link to={`/verify/${encodeURIComponent(cert.certificateId)}`} className="btn btn-secondary">
+            Open verification page
+          </Link>
+        </div>
       </div>
 
       <CertificatePreview
@@ -212,28 +214,6 @@ function IssueSuccess({ cert, qr, verifyUrl, onList }) {
       <p className="muted small center issue-verify-link">
         Verify online: <a href={verifyUrl}>{verifyUrl}</a>
       </p>
-    </div>
-  );
-}
-
-function motionBtnRow({ onList, certId, onDownload }) {
-  return (
-    <motionBtnRowInner onList={onList} certId={certId} onDownload={onDownload} />
-  );
-}
-
-function motionBtnRowInner({ onList, certId, onDownload }) {
-  return (
-    <div className="actions-row center">
-      <button type="button" className="btn btn-primary" onClick={onDownload}>
-        Download PDF
-      </button>
-      <button type="button" className="btn btn-secondary" onClick={onList}>
-        View all certificates
-      </button>
-      <Link to={`/verify/${encodeURIComponent(certId)}`} className="btn btn-secondary">
-        Open verification page
-      </Link>
     </div>
   );
 }

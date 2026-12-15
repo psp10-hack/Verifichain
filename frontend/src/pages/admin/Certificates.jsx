@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
+import DownloadCertificateButton from '../../components/DownloadCertificateButton';
 
 export default function AdminCertificates() {
   const { token } = useAuth();
@@ -86,6 +87,7 @@ function motionList({ items, onRevoke }) {
               <td>{c.institutionId?.name}</td>
               <td>{c.status}</td>
               <td className="table-actions">
+                <DownloadCertificateButton certificateId={c.certificateId} role="admin" className="link-btn" label="Download PDF" />
                 <Link to={`/verify/${encodeURIComponent(c.certificateId)}`} className="link">
                   Verify
                 </Link>

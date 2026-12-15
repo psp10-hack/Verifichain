@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
+import DownloadCertificateButton from '../../components/DownloadCertificateButton';
 
 export default function StudentDashboard() {
   const { token } = useAuth();
@@ -40,6 +41,17 @@ export default function StudentDashboard() {
   );
 }
 
+function motionCardActions({ cert }) {
+  return (
+    <div className="card-actions-row">
+      <DownloadCertificateButton certificateId={cert.certificateId} role="student" />
+      <Link to={`/student/certificates/${cert.certificateId}`} className="btn btn-secondary btn-sm">
+        View details
+      </Link>
+    </div>
+  );
+}
+
 function motionList({ certificates }) {
   return (
     <div className="cert-grid">
@@ -50,9 +62,7 @@ function motionList({ certificates }) {
           <p>
             <span className={`badge badge-${c.status}`}>{c.status}</span>
           </p>
-          <Link to={`/student/certificates/${c.certificateId}`} className="btn btn-secondary btn-sm">
-            View details
-          </Link>
+          <motionCardActions cert={c} />
         </article>
       ))}
       {certificates.length === 0 && <p className="empty">No certificates are linked to your account yet.</p>}

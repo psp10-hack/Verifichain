@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
+import DownloadCertificateButton from '../../components/DownloadCertificateButton';
 
 export default function IssuerCertificates() {
   const { token } = useAuth();
@@ -61,6 +62,7 @@ export default function IssuerCertificates() {
                 <td>{c.title}</td>
                 <td>{c.status}</td>
                 <td className="table-actions">
+                  <DownloadCertificateButton certificateId={c.certificateId} role="issuer" className="link-btn" label="Download PDF" />
                   <Link to={`/issuer/certificates/${encodeURIComponent(c.certificateId)}`}>Details</Link>
                   {c.status !== 'revoked' && (
                     <button type="button" className="link link-danger" onClick={() => quickRevoke(c.certificateId)}>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { api, downloadWithAuth } from '../../api/client';
+import { api } from '../../api/client';
+import DownloadCertificateButton from '../../components/DownloadCertificateButton';
 import { useAuth } from '../../context/AuthContext';
 import CertificatePreview from '../../components/CertificatePreview';
 
@@ -13,7 +14,6 @@ export default function IssuerCertificateDetail() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [revoking, setRevoking] = useState(false);
-  const [downloadError, setDownloadError] = useState('');
 
   const load = () =>
     api(`/issuer/certificates/${encodeURIComponent(certificateId)}`, { token }).then((d) => setPayload(d.data));
@@ -42,15 +42,6 @@ export default function IssuerCertificateDetail() {
     }
   };
 
-  const download = async () => {
-    setDownloadError('');
-    try {
-      await downloadWithAuth(`/verify/${encodeURIComponent(certificateId)}/pdf`, null, `${certificateId}.pdf`);
-    } catch (err) {
-      setDownloadError(err.message || 'Could not download PDF');
-    }
-  };
-
   if (error && !payload) return <p className="alert alert-error">{error}</p>;
   if (!payload) return <p className="muted">Loading certificate…</p>;
 
@@ -70,7 +61,6 @@ export default function IssuerCertificateDetail() {
 
       {message && <p className="alert alert-success">{message}</p>}
       {error && <p className="alert alert-error">{error}</p>}
-      {downloadError && <p className="alert alert-error">{downloadError}</p>}
 
       <section className="issuer-cert-preview-section">
         <h3 className="subsection-title">Certificate preview</h3>
@@ -124,7 +114,7 @@ export default function IssuerCertificateDetail() {
       </section>
 
       <div className="revoke-panel card">
-        <motionActions cert={cert} reason={reason} setReason={setReason} revoke={revoke} download={download} revoking={revoking} certificateId={certificateId} />
+        <motionActions cert={cert} reason={reason} setReason={setReason} revoke={revoke} revoking={revoking} certificateId={certificateId} />
       </div>
     </div>
   );
@@ -154,13 +144,11 @@ function Detail({ label, value, mono }) {
   );
 }
 
-function motionActions({ cert, reason, setReason, revoke, download, revoking, certificateId }) {
+function motionActions({ cert, reason, setReason, revoke, revoking, certificateId }) {
   return (
     <>
       <div className="actions-row">
-        <button type="button" className="btn btn-primary" onClick={download}>
-          Download PDF
-        </button>
+        <DownloadCertificateButton certificateId={certificateId} role="issuer" className="btn btn-primary" />
         <Link to={`/verify/${encodeURIComponent(certificateId)}`} className="btn btn-secondary">
           Open verification page
         </Link>

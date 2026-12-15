@@ -996,6 +996,33 @@ td {
   text-decoration: underline;
 }
 
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #2563eb;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.card-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.download-cert-btn-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.download-cert-err {
+  color: #b91c1c;
+}
+
 .back-link {
   display: inline-block;
   margin-bottom: 1rem;

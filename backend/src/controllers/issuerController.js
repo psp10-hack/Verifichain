@@ -221,8 +221,9 @@ export async function revokeCertificate(req, res, next) {
 
 export async function downloadPdf(req, res, next) {
   try {
+    const certId = decodeURIComponent(req.params.certificateId).trim().toUpperCase();
     const certificate = await Certificate.findOne({
-      certificateId: req.params.certificateId,
+      certificateId: certId,
       institutionId: req.user.institutionId,
     }).populate('institutionId', 'name');
 
