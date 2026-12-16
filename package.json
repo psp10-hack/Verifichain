@@ -11,6 +11,7 @@
     "seed": "npm run seed --prefix backend",
     "reseed": "npm run seed --prefix backend -- --force",
     "migrate-accounts": "npm run migrate-accounts --prefix backend",
+    "build-report-doc": "python3 docs/scripts/build_report_docx.py",
     "repair-hashes": "npm run repair-hashes --prefix backend",
     "demo:api": "bash scripts/demo-api.sh",
     "ports:free": "bash scripts/free-ports.sh"

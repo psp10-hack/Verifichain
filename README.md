@@ -91,6 +91,8 @@ Documentation: `docs/TESTING.md`.
 
 **Full context for writing project reports (paste into ChatGPT):** [`docs/REPORT_CONTEXT_FOR_AI.md`](docs/REPORT_CONTEXT_FOR_AI.md).
 
+**Downloadable Word document (share with your team):** [`docs/VerifiChain_Project_Context.docx`](docs/VerifiChain_Project_Context.docx) — regenerate with `python3 docs/scripts/build_report_docx.py` after editing the markdown source.
+
 ## API documentation
 
 `docs/API_DOCUMENTATION.md` — all `/api/*` endpoints.
