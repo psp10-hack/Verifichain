@@ -2,7 +2,9 @@ import mongoose from 'mongoose';
 
 const auditLogSchema = new mongoose.Schema(
   {
-    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    userId: { type: mongoose.Schema.Types.ObjectId, default: null },
+    /** admin | issuer | student — for segregated account collections */
+    accountType: { type: String, enum: ['admin', 'issuer', 'student', ''], default: '' },
     action: { type: String, required: true },
     certificateId: { type: String, default: null },
     institutionId: { type: mongoose.Schema.Types.ObjectId, ref: 'Institution', default: null },

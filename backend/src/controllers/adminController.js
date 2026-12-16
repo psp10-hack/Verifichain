@@ -1,6 +1,9 @@
 import bcrypt from 'bcryptjs';
 import { Institution } from '../models/Institution.js';
-import { User } from '../models/User.js';
+import { AdminAccount } from '../models/AdminAccount.js';
+import { IssuerAccount } from '../models/IssuerAccount.js';
+import { StudentAccount } from '../models/StudentAccount.js';
+import { emailExists, findAccountById } from '../services/accountService.js';
 import { Certificate } from '../models/Certificate.js';
 import { AuditLog } from '../models/AuditLog.js';
 import { logAudit } from '../services/auditService.js';
@@ -47,11 +50,15 @@ export async function dashboardStats(_req, res) {
     recentAuditRows,
   ] = await Promise.all([
     Institution.countDocuments(),
-    User.countDocuments(),
+    Promise.all([
+      AdminAccount.countDocuments(),
+      IssuerAccount.countDocuments(),
+      StudentAccount.countDocuments(),
+    ]).then((n) => n.reduce((a, b) => a + b, 0)),
     Certificate.countDocuments(),
     AuditLog.countDocuments(),
     Institution.countDocuments({ status: 'pending' }),
-    User.countDocuments({ role: 'issuer', issuerApprovalStatus: 'pending' }),
+    IssuerAccount.countDocuments({ issuerApprovalStatus: 'pending' }),
     Institution.countDocuments({ status: 'rejected' }),
     Institution.countDocuments({ status: 'approved' }),
     Certificate.countDocuments({ status: 'active' }),
@@ -59,21 +66,29 @@ export async function dashboardStats(_req, res) {
     Certificate.countDocuments({ status: 'expired' }),
     Certificate.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
     Institution.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
-    User.aggregate([{ $group: { _id: '$role', count: { $sum: 1 } } }]),
+    Promise.all([
+      AdminAccount.countDocuments(),
+      IssuerAccount.countDocuments(),
+      StudentAccount.countDocuments(),
+    ]).then(([admin, issuer, student]) => [
+      { _id: 'admin', count: admin },
+      { _id: 'issuer', count: issuer },
+      { _id: 'student', count: student },
+    ]),
     Certificate.find({ createdAt: { $gte: sixMonthsAgo } }).select('createdAt').lean(),
     AuditLog.aggregate([
       { $group: { _id: '$action', count: { $sum: 1 } } },
       { $sort: { count: -1 } },
       { $limit: 10 },
     ]),
-    User.countDocuments({ role: 'issuer' }),
-    User.countDocuments({ role: 'student' }),
+    IssuerAccount.countDocuments(),
+    StudentAccount.countDocuments(),
     Institution.find({ status: 'pending' })
       .sort({ createdAt: -1 })
       .limit(8)
       .populate('registeredByUserId', 'email fullName jobTitle')
       .lean(),
-    User.find({ role: 'issuer', issuerApprovalStatus: 'pending' })
+    IssuerAccount.find({ issuerApprovalStatus: 'pending' })
       .sort({ createdAt: -1 })
       .limit(8)
       .select('email fullName jobTitle createdAt institutionId')
@@ -173,7 +188,6 @@ export async function registerInstitution(req, res, next) {
       address: address || '',
       website: website || '',
       status: 'pending',
-      registeredByUserId: req.user._id,
     });
     await logAudit({
       userId: req.user._id,
@@ -203,20 +217,21 @@ export async function updateInstitutionStatus(req, res, next) {
     await institution.save();
 
     if (status === 'approved') {
-      await User.updateMany(
-        { institutionId: institution._id, role: 'issuer' },
+      await IssuerAccount.updateMany(
+        { institutionId: institution._id },
         { issuerApprovalStatus: 'approved', isActive: true }
       );
     }
     if (status === 'rejected' || status === 'suspended') {
-      await User.updateMany(
-        { institutionId: institution._id, role: 'issuer' },
+      await IssuerAccount.updateMany(
+        { institutionId: institution._id },
         { isActive: false, ...(status === 'rejected' ? { issuerApprovalStatus: 'rejected' } : {}) }
       );
     }
 
     await logAudit({
       userId: req.user._id,
+      accountType: 'admin',
       action: `INSTITUTION_${status.toUpperCase()}`,
       institutionId: institution._id,
       details: { status, statusReason },
@@ -241,15 +256,13 @@ export async function createIssuer(req, res, next) {
       return fail(res, 'Institution must be approved before creating issuers', 400);
     }
 
-    const existing = await User.findOne({ email: email.toLowerCase() });
-    if (existing) return fail(res, 'Email already in use', 409);
+    if (await emailExists(email)) return fail(res, 'Email already in use', 409);
 
     const passwordHash = await bcrypt.hash(password, 12);
-    const user = await User.create({
+    const user = await IssuerAccount.create({
       email,
       passwordHash,
       fullName,
-      role: 'issuer',
       institutionId,
       jobTitle: jobTitle || 'Certificate Issuer',
       issuerApprovalStatus: 'approved',
@@ -258,6 +271,7 @@ export async function createIssuer(req, res, next) {
 
     await logAudit({
       userId: req.user._id,
+      accountType: 'admin',
       action: 'ISSUER_CREATED',
       institutionId,
       details: { issuerEmail: email },
@@ -271,30 +285,39 @@ export async function createIssuer(req, res, next) {
 }
 
 export async function listUsers(_req, res) {
-  const users = await User.find().select('-passwordHash').sort({ createdAt: -1 });
-  return ok(res, users);
+  const [admins, issuers, students] = await Promise.all([
+    AdminAccount.find().select('-passwordHash').sort({ createdAt: -1 }).lean(),
+    IssuerAccount.find().select('-passwordHash').populate('institutionId', 'name').sort({ createdAt: -1 }).lean(),
+    StudentAccount.find().select('-passwordHash').sort({ createdAt: -1 }).lean(),
+  ]);
+  return ok(res, {
+    admins: admins.map((a) => ({ ...a, accountType: 'admin', role: 'admin' })),
+    issuers: issuers.map((a) => ({ ...a, accountType: 'issuer', role: 'issuer' })),
+    students: students.map((a) => ({ ...a, accountType: 'student', role: 'student' })),
+  });
 }
 
 export async function setUserActive(req, res, next) {
   try {
-    const user = await User.findById(req.params.id);
-    if (!user) return fail(res, 'User not found', 404);
+    const user = await findAccountById(req.params.id);
+    if (!user) return fail(res, 'Account not found', 404);
     user.isActive = Boolean(req.body.isActive);
     await user.save();
     await logAudit({
       userId: req.user._id,
+      accountType: 'admin',
       action: 'USER_STATUS_CHANGED',
-      details: { targetUserId: user._id, isActive: user.isActive },
+      details: { targetUserId: user._id, accountType: user.role, isActive: user.isActive },
       ipAddress: req.ip,
     });
-    return ok(res, { id: user._id, isActive: user.isActive });
+    return ok(res, { id: user._id, accountType: user.role, isActive: user.isActive });
   } catch (err) {
     next(err);
   }
 }
 
 export async function listIssuers(_req, res) {
-  const items = await User.find({ role: 'issuer' })
+  const items = await IssuerAccount.find()
     .select('-passwordHash')
     .populate('institutionId', 'name status contactEmail')
     .sort({ createdAt: -1 });
@@ -302,10 +325,7 @@ export async function listIssuers(_req, res) {
 }
 
 export async function listPendingIssuers(_req, res) {
-  const items = await User.find({
-    role: 'issuer',
-    issuerApprovalStatus: 'pending',
-  })
+  const items = await IssuerAccount.find({ issuerApprovalStatus: 'pending' })
     .select('-passwordHash')
     .populate('institutionId', 'name status contactEmail registrationNumber')
     .sort({ createdAt: -1 });
@@ -319,8 +339,8 @@ export async function updateIssuerApproval(req, res, next) {
     if (!allowed.includes(status)) {
       return fail(res, 'Status must be approved or rejected');
     }
-    const user = await User.findById(req.params.id);
-    if (!user || user.role !== 'issuer') {
+    const user = await IssuerAccount.findById(req.params.id);
+    if (!user) {
       return fail(res, 'Issuer account not found', 404);
     }
     const institution = await Institution.findById(user.institutionId);
@@ -334,13 +354,14 @@ export async function updateIssuerApproval(req, res, next) {
 
     await logAudit({
       userId: req.user._id,
+      accountType: 'admin',
       action: status === 'approved' ? 'ISSUER_APPROVED' : 'ISSUER_REJECTED',
       institutionId: user.institutionId,
       details: { issuerEmail: user.email, statusReason: statusReason || '' },
       ipAddress: req.ip,
     });
 
-    return ok(res, user);
+    return ok(res, { ...user.toObject(), role: 'issuer', accountType: 'issuer' });
   } catch (err) {
     next(err);
   }
@@ -481,11 +502,29 @@ export async function listAuditLogs(req, res) {
     filter.$and = and;
   }
 
-  const items = await AuditLog.find(filter)
+  const rows = await AuditLog.find(filter)
     .sort({ createdAt: -1 })
     .limit(limit)
-    .populate('userId', 'email fullName role')
-    .populate('institutionId', 'name');
+    .populate('institutionId', 'name')
+    .lean();
+
+  const items = await Promise.all(
+    rows.map(async (row) => {
+      if (!row.userId) return row;
+      const acc = await findAccountById(row.userId, row.accountType || null);
+      if (!acc) return row;
+      return {
+        ...row,
+        userId: {
+          _id: acc._id,
+          email: acc.email,
+          fullName: acc.fullName,
+          role: acc.role,
+          accountType: acc.role,
+        },
+      };
+    })
+  );
 
   return ok(res, items);
 }

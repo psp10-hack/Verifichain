@@ -18,14 +18,14 @@ const certificateSchema = new mongoose.Schema(
       ref: 'Institution',
       required: true,
     },
-    issuedByUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    issuedByUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'IssuerAccount', required: true },
     issueDate: { type: Date, required: true },
     expiryDate: { type: Date, default: null },
     integrityHash: { type: String, required: true },
     status: { type: String, enum: STATUSES, default: 'active' },
     revokedAt: { type: Date, default: null },
     revocationReason: { type: String, default: '' },
-    revokedByUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    revokedByUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'IssuerAccount', default: null },
   },
   { timestamps: true }
 );

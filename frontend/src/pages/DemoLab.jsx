@@ -17,7 +17,7 @@ const FLOWS = [
     ui: 'Login → role dashboard',
     method: 'POST',
     path: '/api/auth/login',
-    collections: ['users (read)', 'auditlogs (insert)'],
+    collections: ['admin_accounts', 'issuer_accounts', 'student_accounts (read)', 'auditlogs (insert)'],
     backend: 'authController — bcrypt.compare, JWT cookie/token',
   },
   {

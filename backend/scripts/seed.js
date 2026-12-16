@@ -2,7 +2,9 @@ import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import dotenv from 'dotenv';
 import { connectDatabase, disconnectDatabase } from '../src/config/db.js';
-import { User } from '../src/models/User.js';
+import { AdminAccount } from '../src/models/AdminAccount.js';
+import { IssuerAccount } from '../src/models/IssuerAccount.js';
+import { StudentAccount } from '../src/models/StudentAccount.js';
 import { Institution } from '../src/models/Institution.js';
 import { Certificate } from '../src/models/Certificate.js';
 import { computeIntegrityHash } from '../src/services/cryptoService.js';
@@ -17,10 +19,17 @@ export async function runSeed({ force = false, quiet = false } = {}) {
 
   if (force) {
     await Certificate.deleteMany({});
-    await User.deleteMany({});
+    await AdminAccount.deleteMany({});
+    await IssuerAccount.deleteMany({});
+    await StudentAccount.deleteMany({});
     await Institution.deleteMany({});
+    try {
+      await mongoose.connection.db.dropCollection('users');
+    } catch {
+      /* legacy collection may not exist */
+    }
   } else {
-    const existingAdmin = await User.findOne({ role: 'admin' });
+    const existingAdmin = await AdminAccount.findOne();
     if (existingAdmin) {
       log('[seed] Data already present — skipping (use force to reset)');
       return { skipped: true };
@@ -29,11 +38,10 @@ export async function runSeed({ force = false, quiet = false } = {}) {
 
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 12);
 
-  const admin = await User.create({
+  const admin = await AdminAccount.create({
     email: 'admin@verifichain.demo',
     passwordHash,
     fullName: 'Platform Administrator',
-    role: 'admin',
   });
 
   const instA = await Institution.create({
@@ -43,7 +51,6 @@ export async function runSeed({ force = false, quiet = false } = {}) {
     address: 'Demo City',
     website: 'https://nitdemo.edu',
     status: 'approved',
-    registeredByUserId: admin._id,
   });
 
   const instB = await Institution.create({
@@ -51,7 +58,6 @@ export async function runSeed({ force = false, quiet = false } = {}) {
     contactEmail: 'hello@globalskills.demo',
     registrationNumber: 'GSA-2024',
     status: 'approved',
-    registeredByUserId: admin._id,
   });
 
   await Institution.create({
@@ -60,35 +66,37 @@ export async function runSeed({ force = false, quiet = false } = {}) {
     status: 'pending',
   });
 
-  const issuerA = await User.create({
+  const issuerA = await IssuerAccount.create({
     email: 'issuer@nitdemo.edu',
     passwordHash,
     fullName: 'Dr. Ananya Issuer',
-    role: 'issuer',
     institutionId: instA._id,
     jobTitle: 'Registrar',
   });
 
-  const issuerB = await User.create({
+  instA.registeredByUserId = issuerA._id;
+  await instA.save();
+
+  const issuerB = await IssuerAccount.create({
     email: 'issuer@globalskills.demo',
     passwordHash,
     fullName: 'Rahul Mehta',
-    role: 'issuer',
     institutionId: instB._id,
   });
 
-  const student = await User.create({
+  instB.registeredByUserId = issuerB._id;
+  await instB.save();
+
+  const student = await StudentAccount.create({
     email: 'student@example.com',
     passwordHash,
     fullName: 'Priya Sharma',
-    role: 'student',
   });
 
-  const student2 = await User.create({
+  const student2 = await StudentAccount.create({
     email: 'arjun@example.com',
     passwordHash,
     fullName: 'Arjun Patel',
-    role: 'student',
   });
 
   async function makeCert(fields) {
@@ -127,61 +135,55 @@ export async function runSeed({ force = false, quiet = false } = {}) {
       integrityHash,
       status: fields.status || 'active',
       revokedAt: fields.revokedAt || null,
-      revocationReason: fields.revocationReason || '',
       revokedByUserId: fields.revokedByUserId || null,
+      revokeReason: fields.revokeReason || '',
     });
   }
 
-  const validCert = await makeCert({
-    recipientName: student.fullName,
+  await makeCert({
+    certificateId: 'VC-DEMO-VALID-001',
+    recipientName: 'Priya Sharma',
     recipientEmail: student.email,
-    title: 'Bachelor of Technology — Computer Science',
-    courseInfo: 'FSD Capstone Track',
-    description: 'Completed with distinction.',
+    title: 'Full Stack Development Capstone',
+    courseInfo: 'Full Stack Development (FSD) Capstone',
     institutionId: instA._id,
     issuedByUserId: issuerA._id,
-    issueDate: new Date('2024-05-20'),
-    expiryDate: new Date('2029-05-20'),
-    certificateId: 'VC-DEMO-VALID-001',
+    fontStyle: 'Playfair Display',
   });
 
   await makeCert({
-    recipientName: student2.fullName,
+    certificateId: 'VC-DEMO-REVOKED-001',
+    recipientName: 'Arjun Patel',
     recipientEmail: student2.email,
-    title: 'Professional Certificate in Cloud Fundamentals',
+    title: 'Cloud Fundamentals',
     institutionId: instB._id,
     issuedByUserId: issuerB._id,
-    issueDate: new Date('2023-01-10'),
-    expiryDate: new Date('2024-01-10'),
-    certificateId: 'VC-DEMO-EXPIRED-001',
+    status: 'revoked',
+    revokedAt: new Date(),
+    revokedByUserId: issuerB._id,
+    revokeReason: 'Demo revocation',
   });
 
   await makeCert({
-    recipientName: 'Former Student',
-    recipientEmail: 'former@example.com',
-    title: 'Workshop Participation',
+    certificateId: 'VC-DEMO-EXPIRED-001',
+    recipientName: 'Priya Sharma',
+    recipientEmail: student.email,
+    title: 'Cybersecurity Workshop',
     institutionId: instA._id,
     issuedByUserId: issuerA._id,
-    status: 'revoked',
-    revokedAt: new Date('2024-08-01'),
-    revocationReason: 'Issued in error',
-    revokedByUserId: issuerA._id,
-    certificateId: 'VC-DEMO-REVOKED-001',
+    issueDate: new Date('2020-01-01'),
+    expiryDate: new Date('2021-01-01'),
+    status: 'expired',
   });
 
-  log('[seed] Demo data ready');
-  log('  Admin:   admin@verifichain.demo');
-  log('  Issuer:  issuer@nitdemo.edu');
-  log('  Student: student@example.com');
-  log(`  Password (all demo users): ${DEMO_PASSWORD}`);
-  log(`  Sample valid certificate ID: ${validCert.certificateId}`);
-
-  return { admin, validCertId: validCert.certificateId };
+  log('[seed] Done — account collections: admin_accounts, issuer_accounts, student_accounts');
+  log('  Admin:', admin.email);
+  log('  Issuer:', issuerA.email);
+  log('  Student:', student.email);
+  return { skipped: false };
 }
 
-import { fileURLToPath } from 'url';
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (import.meta.url === `file://${process.argv[1]}`) {
   const force = process.argv.includes('--force');
   await connectDatabase();
   await runSeed({ force });

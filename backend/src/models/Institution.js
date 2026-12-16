@@ -11,7 +11,7 @@ const institutionSchema = new mongoose.Schema(
     website: { type: String, default: '' },
     status: { type: String, enum: STATUSES, default: 'pending' },
     statusReason: { type: String, default: '' },
-    registeredByUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    registeredByUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'IssuerAccount' },
     logoContentType: { type: String, default: '' },
     logoData: { type: Buffer, default: null, select: false },
   },

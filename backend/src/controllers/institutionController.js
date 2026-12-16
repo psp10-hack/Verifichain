@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { Institution } from '../models/Institution.js';
-import { User } from '../models/User.js';
+import { IssuerAccount } from '../models/IssuerAccount.js';
+import { emailExists } from '../services/accountService.js';
 import { logAudit } from '../services/auditService.js';
 import { ok, fail } from '../utils/apiResponse.js';
 
@@ -33,8 +34,7 @@ export async function publicRegisterInstitution(req, res, next) {
       return fail(res, 'Password must be at least 8 characters');
     }
 
-    const existingUser = await User.findOne({ email: loginEmail });
-    if (existingUser) {
+    if (await emailExists(loginEmail)) {
       return fail(res, 'An account with this email already exists', 409);
     }
 
@@ -48,11 +48,10 @@ export async function publicRegisterInstitution(req, res, next) {
     });
 
     const passwordHash = await bcrypt.hash(password, 12);
-    const user = await User.create({
+    const user = await IssuerAccount.create({
       email: loginEmail,
       passwordHash,
       fullName,
-      role: 'issuer',
       institutionId: institution._id,
       isActive: false,
       issuerApprovalStatus: 'pending',
@@ -64,6 +63,7 @@ export async function publicRegisterInstitution(req, res, next) {
 
     await logAudit({
       userId: user._id,
+      accountType: 'issuer',
       action: 'INSTITUTION_REGISTRATION_REQUEST',
       institutionId: institution._id,
       details: { name, contactEmail: institution.contactEmail, issuerEmail: loginEmail },
@@ -94,7 +94,7 @@ export async function registrationStatus(req, res) {
     return fail(res, 'Email is required');
   }
 
-  const user = await User.findOne({ email, role: 'issuer' }).populate(
+  const user = await IssuerAccount.findOne({ email }).populate(
     'institutionId',
     'name status contactEmail registrationNumber address website createdAt'
   );

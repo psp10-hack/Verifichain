@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
-import { User } from '../models/User.js';
+import { findAccountById } from '../services/accountService.js';
 import { issuerAccessAllowed } from '../services/issuerAccessService.js';
 import { fail } from '../utils/apiResponse.js';
 
@@ -27,7 +27,7 @@ export async function authenticate(req, res, next) {
     }
 
     const payload = jwt.verify(token, env.jwtSecret);
-    const user = await User.findById(payload.sub);
+    const user = await findAccountById(payload.sub, payload.role);
     if (!user) {
       return fail(res, 'Invalid or inactive user', 401);
     }

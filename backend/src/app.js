@@ -49,17 +49,29 @@ export function createApp() {
   app.get('/api/health', async (_req, res) => {
     const data = { status: 'ok', service: 'verifichain-api' };
     if (env.nodeEnv === 'development') {
-      const { User } = await import('./models/User.js');
+      const { AdminAccount } = await import('./models/AdminAccount.js');
+      const { IssuerAccount } = await import('./models/IssuerAccount.js');
+      const { StudentAccount } = await import('./models/StudentAccount.js');
       const { Institution } = await import('./models/Institution.js');
       const { Certificate } = await import('./models/Certificate.js');
       const { AuditLog } = await import('./models/AuditLog.js');
+      const { default: mongoose } = await import('mongoose');
+      let legacyUsers = 0;
+      try {
+        legacyUsers = await mongoose.connection.db.collection('users').countDocuments();
+      } catch {
+        legacyUsers = 0;
+      }
       data.database = {
         name: 'verifichain',
         collections: {
-          users: await User.countDocuments(),
+          admin_accounts: await AdminAccount.countDocuments(),
+          issuer_accounts: await IssuerAccount.countDocuments(),
+          student_accounts: await StudentAccount.countDocuments(),
           institutions: await Institution.countDocuments(),
           certificates: await Certificate.countDocuments(),
           auditlogs: await AuditLog.countDocuments(),
+          users_legacy: legacyUsers,
         },
       };
       data.demoLogin =

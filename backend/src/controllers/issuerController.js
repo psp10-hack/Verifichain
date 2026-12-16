@@ -1,7 +1,8 @@
 import bcrypt from 'bcryptjs';
 import { Certificate } from '../models/Certificate.js';
 import { Institution } from '../models/Institution.js';
-import { User } from '../models/User.js';
+import { IssuerAccount } from '../models/IssuerAccount.js';
+import { emailExists } from '../services/accountService.js';
 import { generateCertificateId } from '../utils/certificateId.js';
 import { computeIntegrityHash } from '../services/cryptoService.js';
 import { generateQrDataUrl, verificationUrl } from '../services/qrService.js';
@@ -328,7 +329,7 @@ export async function listTeamIssuers(req, res, next) {
     const institution = await ensureApprovedIssuer(req, res);
     if (!institution) return undefined;
 
-    const team = await User.find({ institutionId: institution._id, role: 'issuer' })
+    const team = await IssuerAccount.find({ institutionId: institution._id })
       .select('-passwordHash')
       .sort({ createdAt: -1 });
     return ok(res, team);
@@ -351,15 +352,13 @@ export async function requestTeamIssuer(req, res, next) {
     }
 
     const loginEmail = email.toLowerCase().trim();
-    const existing = await User.findOne({ email: loginEmail });
-    if (existing) return fail(res, 'Email already in use', 409);
+    if (await emailExists(loginEmail)) return fail(res, 'Email already in use', 409);
 
     const passwordHash = await bcrypt.hash(password, 12);
-    const user = await User.create({
+    const user = await IssuerAccount.create({
       email: loginEmail,
       passwordHash,
       fullName,
-      role: 'issuer',
       institutionId: institution._id,
       jobTitle: jobTitle || 'Certificate Issuer',
       isActive: false,

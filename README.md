@@ -60,6 +60,8 @@ Change all passwords before any real deployment.
 
 **Full role matrix** (verify, upload PDF, issue, revoke, download): see [`docs/ROLES_AND_CREDENTIALS.md`](docs/ROLES_AND_CREDENTIALS.md).
 
+**MongoDB account collections** (`admin_accounts`, `issuer_accounts`, `student_accounts`): see [`docs/DATABASE_ACCOUNTS.md`](docs/DATABASE_ACCOUNTS.md).
+
 ### Sample certificate IDs (after seed)
 
 - **VALID:** `VC-DEMO-VALID-001`
