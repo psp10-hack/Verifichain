@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { api, downloadWithAuth } from '../api/client';
 import CertificatePreview from '../components/CertificatePreview';
+import PageIntro from '../components/cairn/PageIntro';
 
 export default function Verify() {
   const { certificateId: paramId } = useParams();
@@ -96,10 +97,12 @@ export default function Verify() {
 
   return (
     <div className="credential-verify-page">
-      <header className="credential-verify-header">
-        <h1>Credential Verification</h1>
-        <p>Check a certificate by ID or by uploading its PDF / photo.</p>
-      </header>
+      <PageIntro
+        kicker="Public portal"
+        title="Credential verification"
+        subtitle="Check a certificate by ID or by uploading its PDF or photo. No account required."
+        className="credential-verify-header"
+      />
 
       <section className="verify-section card">
         <h2 className="verify-section-title">1. Verify by certificate ID</h2>

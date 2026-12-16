@@ -25,7 +25,8 @@ export default function AdminDashboard() {
     <div className="page-block admin-dashboard">
       <header className="admin-dash-hero card">
         <div>
-          <h2 className="section-title">Platform dashboard</h2>
+          <p className="vc-kicker">Admin</p>
+          <h2 className="section-title vc-serif">Platform dashboard</h2>
           <p className="page-subtitle">
             Live counts and queues from your database — approve pending institutions and issuers below.
           </p>

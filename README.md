@@ -62,7 +62,7 @@ Change all passwords before any real deployment.
 
 **MongoDB account collections** (`admin_accounts`, `issuer_accounts`, `student_accounts`): see [`docs/DATABASE_ACCOUNTS.md`](docs/DATABASE_ACCOUNTS.md).
 
-**Landing UI** (Cairn Agents Landing, Kedhareswer Naidu / MIT): default home uses `demo-verifichain.tsx`; reference demos via `http://localhost:43123/#cairn-agents-landing` and `#cairn-agents-landing/ember`. See [`frontend/src/components/cairn-agents-landing/README.md`](frontend/src/components/cairn-agents-landing/README.md).
+**UI** takes visual inspiration from [Cairn Agents Landing](frontend/src/components/cairn-agents-landing/README.md) (fog palette, serif headlines, vista frames, pill buttons) across the app via `frontend/src/styles/cairn-theme.css`. The full upstream Cairn demo is optional at `http://localhost:43123/reference/cairn`.
 
 ### Sample certificate IDs (after seed)
 

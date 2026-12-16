@@ -25,8 +25,9 @@ export default function IssuerDashboard() {
     <div className="cert-mgmt-page">
       <header className="cert-mgmt-header">
         <div>
-          <h1>Certificate Management</h1>
-          <p>Generate, manage and track calibration & achievement certificates.</p>
+          <p className="vc-kicker">Issuer</p>
+          <h1 className="vc-serif">Certificate management</h1>
+          <p className="page-subtitle">Generate, manage and track credentials for {institution?.name}.</p>
         </div>
         <div className="cert-mgmt-actions">
           <Link to="/issuer/issue" className="btn btn-primary">

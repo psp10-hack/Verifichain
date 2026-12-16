@@ -1,0 +1,435 @@
+/* VerifiChain UI — Cairn Agents Landing–inspired tokens & surfaces (fog palette) */
+
+:root {
+  --vc-bg: #f7f7f5;
+  --vc-night: #0c0d0d;
+  --vc-ink: #111211;
+  --vc-mute: #5c5f5b;
+  --vc-faint: #878a86;
+  --vc-line: rgba(17, 18, 17, 0.1);
+  --vc-soft: #ebebe8;
+  --vc-card: #ffffff;
+  --vc-accent: #e4572e;
+  --vc-agent: #1d5f8a;
+  --vc-serif: 'Instrument Serif', 'Newsreader', 'Iowan Old Style', Palatino, Georgia, serif;
+  --vc-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --vc-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --vc-r: 14px;
+  --vc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Map legacy app variables */
+  --navy: var(--vc-agent);
+  --navy-mid: #164a72;
+  --accent: var(--vc-agent);
+  --bg: var(--vc-bg);
+  --card: var(--vc-card);
+  --text: var(--vc-ink);
+  --muted: var(--vc-mute);
+  --border: var(--vc-line);
+  --radius: var(--vc-r);
+  font-family: var(--vc-sans);
+  color: var(--vc-ink);
+  background: var(--vc-bg);
+}
+
+body {
+  background: var(--vc-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* —— Typography —— */
+.vc-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 10.5px/1 var(--vc-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--vc-ink);
+  margin: 0 0 12px;
+}
+
+.vc-kicker::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--vc-accent);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--vc-accent) 18%, transparent);
+}
+
+.vc-serif {
+  font-family: var(--vc-serif);
+  font-weight: 400;
+  letter-spacing: -0.022em;
+}
+
+.vc-display {
+  font-family: var(--vc-serif);
+  font-size: clamp(2.1rem, 5vw, 3.35rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin: 0 0 1rem;
+  color: var(--vc-ink);
+}
+
+.vc-lead {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: var(--vc-mute);
+  max-width: 42ch;
+  margin: 0;
+}
+
+/* —— Public chrome —— */
+.shell .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 68px;
+  padding: 0 clamp(1rem, 4vw, 2rem);
+  background: color-mix(in oklab, var(--vc-bg) 82%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border-bottom: 1px solid var(--vc-line);
+}
+
+.shell .brand {
+  font-weight: 600;
+  font-size: 1.15rem;
+  letter-spacing: -0.03em;
+  color: var(--vc-ink);
+  gap: 9px;
+}
+
+.vc-mark {
+  color: var(--vc-ink);
+  flex: none;
+}
+
+.shell .brand-mark {
+  display: none;
+}
+
+.shell .nav {
+  gap: 1.25rem;
+}
+
+.shell .nav-link {
+  font-size: 0.9rem;
+  color: var(--vc-mute);
+  font-weight: 500;
+  transition: color 0.2s var(--vc-ease);
+}
+
+.shell .nav-link.active,
+.shell .nav-link:hover {
+  color: var(--vc-ink);
+}
+
+.shell .nav .btn-primary {
+  border-radius: 999px;
+  padding: 0.5rem 1.1rem;
+  background: var(--vc-ink);
+  font-size: 0.85rem;
+}
+
+.shell .footer {
+  border-top: 1px solid var(--vc-line);
+  background: var(--vc-soft);
+  padding: 1.5rem;
+  font-size: 0.85rem;
+}
+
+.main--flush {
+  max-width: none;
+  padding: 0;
+  margin: 0;
+}
+
+.main--content {
+  max-width: 1080px;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+/* —— Buttons / pills —— */
+.btn {
+  border-radius: 999px;
+  transition: transform 0.2s var(--vc-ease), box-shadow 0.2s var(--vc-ease);
+}
+
+.btn-primary {
+  background: var(--vc-ink);
+  color: #f7f7f5;
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(17, 18, 17, 0.12);
+}
+
+.btn-secondary {
+  background: var(--vc-soft);
+  color: var(--vc-ink);
+  border: 1px solid var(--vc-line);
+}
+
+.btn-verify {
+  background: var(--vc-agent);
+  color: #fff;
+}
+
+/* —— Cards —— */
+.card {
+  border-radius: var(--vc-r);
+  border: 1px solid var(--vc-card-line, rgba(0, 0, 0, 0.08));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset;
+  background: var(--vc-card);
+}
+
+.vc-card-dark {
+  background: var(--vc-night);
+  color: #efeeea;
+  border-color: rgba(255, 255, 255, 0.08);
+  border-radius: var(--vc-r);
+  padding: 1rem 1.15rem;
+}
+
+/* —— Vista (window frame) —— */
+.vc-vista {
+  position: relative;
+  border-radius: calc(var(--vc-r) + 4px);
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: var(--vc-soft);
+  box-shadow:
+    0 24px 60px rgba(17, 18, 17, 0.14),
+    0 0 0 1px var(--vc-line);
+}
+
+.vc-vista img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.vc-vista-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 40%, rgba(11, 11, 12, 0.55));
+  pointer-events: none;
+}
+
+.vc-float-card {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 14%;
+  background: rgba(21, 22, 21, 0.92);
+  color: #f0efeb;
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* —— Landing —— */
+.vc-landing-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+  padding: clamp(2.5rem, 6vw, 5rem) clamp(1.5rem, 5vw, 3rem);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+@media (max-width: 900px) {
+  .vc-landing-hero {
+    grid-template-columns: 1fr;
+  }
+}
+
+.vc-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.vc-section {
+  padding: clamp(3rem, 7vw, 5rem) clamp(1.5rem, 5vw, 3rem);
+  border-top: 1px solid var(--vc-line);
+}
+
+.vc-section-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.vc-stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1.25rem;
+  margin-top: 2rem;
+}
+
+.vc-stat {
+  padding: 1.25rem;
+  border-radius: var(--vc-r);
+  background: var(--vc-card);
+  border: 1px solid var(--vc-line);
+}
+
+.vc-stat strong {
+  display: block;
+  font-family: var(--vc-serif);
+  font-size: 2rem;
+  letter-spacing: -0.03em;
+}
+
+.vc-stat span {
+  font-size: 0.85rem;
+  color: var(--vc-mute);
+}
+
+.vc-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+  margin-top: 2rem;
+}
+
+.vc-feature-grid .card h3 {
+  font-family: var(--vc-serif);
+  font-size: 1.35rem;
+  margin: 0 0 0.5rem;
+}
+
+.vc-logo-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem 2rem;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+  color: var(--vc-mute);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.vc-register-wrap {
+  background: linear-gradient(180deg, var(--vc-soft), var(--vc-bg));
+}
+
+/* —— Auth split —— */
+.vc-auth-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: calc(100vh - 68px - 80px);
+  max-width: 1100px;
+  margin: 0 auto;
+  gap: 0;
+}
+
+@media (max-width: 820px) {
+  .vc-auth-split {
+    grid-template-columns: 1fr;
+  }
+  .vc-auth-split-aside {
+    display: none;
+  }
+}
+
+.vc-auth-split-main {
+  padding: clamp(2rem, 5vw, 3rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.vc-auth-split-aside .vc-vista {
+  height: 100%;
+  min-height: 320px;
+  border-radius: 0;
+  aspect-ratio: auto;
+}
+
+/* —— App workspace —— */
+.shell-app {
+  background: var(--vc-bg);
+}
+
+.shell-app .sidebar {
+  width: 260px;
+  background: var(--vc-card);
+  color: var(--vc-ink);
+  border-right: 1px solid var(--vc-line);
+  padding: 1.5rem 1.25rem;
+}
+
+.shell-app .brand-sidebar {
+  color: var(--vc-ink);
+}
+
+.shell-app .role-pill {
+  background: color-mix(in oklab, var(--vc-accent) 14%, var(--vc-soft));
+  color: var(--vc-accent);
+  font-family: var(--vc-mono);
+  letter-spacing: 0.08em;
+}
+
+.shell-app .side-nav .nav-link {
+  color: var(--vc-mute);
+}
+
+.shell-app .side-nav .nav-link.active,
+.shell-app .side-nav .side-nav .nav-link:hover,
+.shell-app .side-nav .nav-link:hover {
+  background: var(--vc-soft);
+  color: var(--vc-ink);
+}
+
+.shell-app .logout-btn {
+  color: var(--vc-ink) !important;
+  border: 1px solid var(--vc-line);
+  border-radius: 999px;
+}
+
+.shell-app .app-top {
+  background: color-mix(in oklab, var(--vc-bg) 90%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--vc-line);
+}
+
+.shell-app .page-title {
+  font-family: var(--vc-serif);
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+}
+
+.page-intro .page-subtitle {
+  color: var(--vc-mute);
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--vc-agent);
+  outline-offset: 2px;
+  border-color: transparent;
+}
+
+.stat-grid .stat-card,
+.admin-stat-grid .stat-card {
+  border-radius: var(--vc-r);
+  border: 1px solid var(--vc-line);
+  background: var(--vc-card);
+}
+
+.credential-verify-header h1 {
+  font-family: var(--vc-serif);
+  letter-spacing: -0.02em;
+}

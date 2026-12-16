@@ -1,9 +1,11 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { PublicLayout, AppLayout } from './components/Layout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 
 import Landing from './pages/Landing';
+import ReferenceCairn from './pages/ReferenceCairn';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Verify from './pages/Verify';
@@ -63,8 +65,9 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route index element={<Landing />} />
+          <Route path="reference/cairn" element={<ReferenceCairn />} />
           <Route element={<PublicLayout />}>
+            <Route index element={<Landing />} />
             <Route path="login" element={<Login />} />
             <Route path="register" element={<Register />} />
             <Route path="institution-status" element={<InstitutionRegistrationStatus />} />

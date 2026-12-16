@@ -60,7 +60,8 @@ export default function StudentDashboard() {
 
   return (
     <div className="page-block student-dashboard">
-      <h2 className="section-title">My certificates</h2>
+      <p className="vc-kicker">Student</p>
+      <h2 className="section-title vc-serif">My certificates</h2>
       <p className="page-subtitle">{loading && !searched ? 'Loading…' : subtitle}</p>
       {error && <p className="alert alert-error">{error}</p>}
 
