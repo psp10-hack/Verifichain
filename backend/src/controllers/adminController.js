@@ -440,22 +440,45 @@ export async function listAuditLogs(req, res) {
   const view = req.query.view ? String(req.query.view).trim().toLowerCase() : '';
 
   const filter = {};
-  if (view === 'pending') {
-    filter.action = { $in: ['INSTITUTION_REGISTRATION_REQUEST', 'ISSUER_REGISTRATION_REQUEST'] };
+  const and = [];
+
+  if (view === 'pending' || view === 'pending_approvals') {
+    and.push({
+      action: { $in: ['INSTITUTION_REGISTRATION_REQUEST', 'ISSUER_REGISTRATION_REQUEST'] },
+    });
+  } else if (view === 'verifications' || view === 'verification') {
+    and.push({ action: 'VERIFICATION_REQUEST' });
   } else if (action) {
     const norm = normalizeActionToken(action);
     if (norm === 'PENDING' || norm === 'PENDING_APPROVALS') {
-      filter.action = { $in: ['INSTITUTION_REGISTRATION_REQUEST', 'ISSUER_REGISTRATION_REQUEST'] };
+      and.push({
+        action: { $in: ['INSTITUTION_REGISTRATION_REQUEST', 'ISSUER_REGISTRATION_REQUEST'] },
+      });
+    } else if (norm === 'VERIFICATION' || norm === 'VERIFICATION_REQUEST') {
+      and.push({ action: 'VERIFICATION_REQUEST' });
     } else {
-      filter.action = new RegExp(`^${escapeRegex(norm)}$`, 'i');
+      and.push({ action: new RegExp(escapeRegex(norm), 'i') });
     }
   }
+
   if (q) {
-    filter.$or = [
-      { certificateId: new RegExp(escapeRegex(q), 'i') },
-      { action: new RegExp(escapeRegex(q), 'i') },
-      { ipAddress: new RegExp(escapeRegex(q), 'i') },
-    ];
+    const rx = new RegExp(escapeRegex(q), 'i');
+    and.push({
+      $or: [
+        { certificateId: rx },
+        { action: rx },
+        { ipAddress: rx },
+        { 'details.outcome': rx },
+        { 'details.issuerEmail': rx },
+        { 'details.name': rx },
+      ],
+    });
+  }
+
+  if (and.length === 1) {
+    Object.assign(filter, and[0]);
+  } else if (and.length > 1) {
+    filter.$and = and;
   }
 
   const items = await AuditLog.find(filter)
