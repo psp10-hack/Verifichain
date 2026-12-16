@@ -63,8 +63,8 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          <Route index element={<Landing />} />
           <Route element={<PublicLayout />}>
-            <Route index element={<Landing />} />
             <Route path="login" element={<Login />} />
             <Route path="register" element={<Register />} />
             <Route path="institution-status" element={<InstitutionRegistrationStatus />} />
