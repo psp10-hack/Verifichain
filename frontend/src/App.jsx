@@ -1,17 +1,14 @@
-import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { PublicLayout, AppLayout } from './components/Layout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 
 import Landing from './pages/Landing';
-const ReferenceCairn = lazy(() => import('./pages/ReferenceCairn'));
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Verify from './pages/Verify';
 import Profile from './pages/Profile';
 import NotFound from './pages/NotFound';
-import DemoLab from './pages/DemoLab';
 import InstitutionRegistrationStatus from './pages/InstitutionRegistrationStatus';
 
 import AdminDashboard from './pages/admin/AdminDashboard';
@@ -65,14 +62,6 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route
-            path="reference/cairn"
-            element={
-              <Suspense fallback={<p className="muted" style={{ padding: 24 }}>Loading reference UI…</p>}>
-                <ReferenceCairn />
-              </Suspense>
-            }
-          />
           <Route element={<PublicLayout />}>
             <Route index element={<Landing />} />
             <Route path="login" element={<Login />} />
@@ -80,7 +69,6 @@ export default function App() {
             <Route path="institution-status" element={<InstitutionRegistrationStatus />} />
             <Route path="verify" element={<Verify />} />
             <Route path="verify/:certificateId" element={<Verify />} />
-            <Route path="demo" element={<DemoLab />} />
           </Route>
 
           <Route path="dashboard" element={<DashboardRedirect />} />

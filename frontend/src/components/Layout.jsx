@@ -24,9 +24,6 @@ export function PublicLayout() {
           <NavLink to="/verify" className={navClass}>
             Verify
           </NavLink>
-          <NavLink to="/demo" className={navClass}>
-            Demo lab
-          </NavLink>
           <a href="/#register" className="nav-link">
             Register
           </a>

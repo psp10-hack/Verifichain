@@ -1,10 +1,7 @@
 import { Link } from 'react-router-dom';
 import Reveal from '../components/cairn/Reveal';
-import VistaParallax from '../components/cairn/VistaParallax';
+import CredentialHeroPanel from '../components/cairn/CredentialHeroPanel';
 import InstitutionRegisterForm from '../components/InstitutionRegisterForm';
-
-const HERO_IMG =
-  'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&q=72&w=1600';
 
 const LOGOS = ['NIT Demo', 'Global Skills', 'VerifiChain', 'EduTrust', 'Polytech', 'Skills+'];
 
@@ -36,18 +33,11 @@ export default function Landing() {
           </div>
         </div>
         <div className="vc-hero-block">
-          <VistaParallax src={HERO_IMG} alt="Ridgeline at dawn">
-            <div className="vc-vista-overlay" />
-            <div className="vc-float-card">
-              <strong style={{ color: '#7eb8ff' }}>VERIFY</strong> VC-DEMO-VALID-001
-              <br />
-              Integrity match · National Institute of Technology Demo · Active
-            </div>
-          </VistaParallax>
+          <CredentialHeroPanel />
         </div>
       </section>
 
-      <div className="vc-marquee" aria-label="Partner institutions (demo)">
+      <div className="vc-marquee" aria-label="Partner institutions">
         <div className="vc-marquee-track">
           {[...LOGOS, ...LOGOS].map((name, i) => (
             <span key={`${name}-${i}`}>{name}</span>
@@ -112,11 +102,10 @@ export default function Landing() {
             <li>Register your institution below; an administrator approves it and your issuer account.</li>
             <li>Issuers create credentials with integrity hashes and optional branding.</li>
             <li>Students sign in to view, search, and download their PDFs.</li>
-            <li>Employers verify on the public portal or via the REST API / Postman collection.</li>
+            <li>Employers verify on the public portal or via the REST API.</li>
           </ol>
           <p className="muted small" style={{ marginTop: '1.25rem' }}>
-            Demo logins and viva notes: <Link to="/demo">Demo lab</Link> · Design reference:{' '}
-            <Link to="/reference/cairn">Cairn landing</Link>
+            API docs and Postman collection: see <code>docs/postman/</code> in the repository.
           </p>
         </Reveal>
       </section>
