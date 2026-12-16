@@ -93,6 +93,8 @@ Documentation: `docs/TESTING.md`.
 
 **Downloadable Word document (share with your team):** [`docs/VerifiChain_Project_Context.docx`](docs/VerifiChain_Project_Context.docx) — regenerate with `python3 docs/scripts/build_report_docx.py` after editing the markdown source.
 
+**Push to GitHub.com:** code is on Cursor Origin `main` already; to mirror to GitHub, follow [`docs/GITHUB_PUSH.md`](docs/GITHUB_PUSH.md).
+
 ## API documentation
 
 `docs/API_DOCUMENTATION.md` — all `/api/*` endpoints.
