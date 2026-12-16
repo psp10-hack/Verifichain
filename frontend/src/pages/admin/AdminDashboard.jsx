@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
+import Reveal from '../../components/cairn/Reveal';
 
 export default function AdminDashboard() {
   const { token } = useAuth();
@@ -46,16 +47,28 @@ export default function AdminDashboard() {
       </header>
 
       <section className="stat-grid admin-stat-grid">
-        <StatCard label="Institutions" value={stats.institutions} hint={`${stats.approvedInstitutions || 0} approved`} />
-        <StatCard label="Pending institutions" value={stats.pendingInstitutions} tone="warn" />
-        <StatCard label="Pending issuers" value={stats.pendingIssuerAccounts} tone="warn" />
-        <StatCard
-          label="Certificates"
-          value={certTotal}
-          hint={`${certActive} active · ${stats.revokedCertificates || 0} revoked · ${stats.expiredCertificates || 0} expired`}
-        />
-        <StatCard label="Verifications today" value={stats.verificationsToday} />
-        <StatCard label="Audit events (total)" value={stats.auditEvents} />
+        <Reveal delay={0}>
+          <StatCard label="Institutions" value={stats.institutions} hint={`${stats.approvedInstitutions || 0} approved`} />
+        </Reveal>
+        <Reveal delay={50}>
+          <StatCard label="Pending institutions" value={stats.pendingInstitutions} tone="warn" />
+        </Reveal>
+        <Reveal delay={100}>
+          <StatCard label="Pending issuers" value={stats.pendingIssuerAccounts} tone="warn" />
+        </Reveal>
+        <Reveal delay={150}>
+          <StatCard
+            label="Certificates"
+            value={certTotal}
+            hint={`${certActive} active · ${stats.revokedCertificates || 0} revoked · ${stats.expiredCertificates || 0} expired`}
+          />
+        </Reveal>
+        <Reveal delay={200}>
+          <StatCard label="Verifications today" value={stats.verificationsToday} />
+        </Reveal>
+        <Reveal delay={250}>
+          <StatCard label="Audit events (total)" value={stats.auditEvents} />
+        </Reveal>
       </section>
 
       <section className="admin-dash-panels">

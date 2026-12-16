@@ -169,7 +169,7 @@ function VerifyResult({ isValid, outcome, result, onDownload }) {
     outcome === 'VALID' ? 'valid' : outcome === 'EXPIRED' ? 'expired' : outcome === 'REVOKED' ? 'revoked' : 'invalid';
 
   return (
-    <section className="credential-results card">
+    <section className="credential-results card vc-result-pop">
       <div className={`credential-status ${statusClass}`}>
         <span className="status-icon">{isValid ? '✓' : '✕'}</span>
         <div>

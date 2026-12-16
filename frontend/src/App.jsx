@@ -5,7 +5,7 @@ import { PublicLayout, AppLayout } from './components/Layout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 
 import Landing from './pages/Landing';
-import ReferenceCairn from './pages/ReferenceCairn';
+const ReferenceCairn = lazy(() => import('./pages/ReferenceCairn'));
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Verify from './pages/Verify';
@@ -65,7 +65,14 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="reference/cairn" element={<ReferenceCairn />} />
+          <Route
+            path="reference/cairn"
+            element={
+              <Suspense fallback={<p className="muted" style={{ padding: 24 }}>Loading reference UI…</p>}>
+                <ReferenceCairn />
+              </Suspense>
+            }
+          />
           <Route element={<PublicLayout />}>
             <Route index element={<Landing />} />
             <Route path="login" element={<Login />} />

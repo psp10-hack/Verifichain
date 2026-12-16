@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useScrolledNav } from '../hooks/useScrolledNav';
 import CairnMark from './cairn/CairnMark';
 import PageIntro from './cairn/PageIntro';
 
@@ -10,10 +11,11 @@ function navClass({ isActive }) {
 export function PublicLayout() {
   const { pathname } = useLocation();
   const isLanding = pathname === '/';
+  const scrolled = useScrolledNav();
 
   return (
     <div className="shell">
-      <header className="topbar">
+      <header className={`topbar${scrolled ? ' is-scrolled' : ''}`}>
         <Link to="/" className="brand">
           <CairnMark size={26} />
           VerifiChain
