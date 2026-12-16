@@ -59,7 +59,7 @@ git push github --tags
 
 ---
 
-## Option 3 — GitHub CLI
+## Option 3 — GitHub CLI (Mac)
 
 ```bash
 brew install gh          # if needed
@@ -67,10 +67,35 @@ gh auth login
 
 cd ~/Documents/verifichain
 git pull origin main
-
-gh repo create verifichain --private --source=. --remote=github --push
-# use --public for a public repo
+bash scripts/push-to-github.sh
 ```
+
+Or:
+
+```bash
+gh repo create verifichain --private --source=. --remote=github --push
+```
+
+---
+
+## Option 4 — Cloud agent pushes for you (`GH_TOKEN`)
+
+On this VM, `gh` is **not** logged in until you provide a token.
+
+1. GitHub → **Settings** → **Developer settings** → **Personal access tokens** → **Tokens (classic)**.
+2. Generate a token with scope **`repo`** (full control of private repositories).
+3. In **Cursor** → your **Cloud Agent / Environment** settings → **Environment variables**, add:
+   - Name: `GH_TOKEN`
+   - Value: your token (do **not** paste the token in chat).
+4. Start a **new agent message**: *“GH_TOKEN is set — push to GitHub.”*
+
+The agent runs:
+
+```bash
+bash scripts/push-to-github.sh
+```
+
+That creates `verifichain` (private by default) under your GitHub user and pushes `main`.
 
 ---
 
