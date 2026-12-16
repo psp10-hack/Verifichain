@@ -89,6 +89,8 @@ npm test
 
 Documentation: `docs/TESTING.md`.
 
+**Full context for writing project reports (paste into ChatGPT):** [`docs/REPORT_CONTEXT_FOR_AI.md`](docs/REPORT_CONTEXT_FOR_AI.md).
+
 ## API documentation
 
 `docs/API_DOCUMENTATION.md` — all `/api/*` endpoints.
