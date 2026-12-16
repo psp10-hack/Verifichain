@@ -14,6 +14,27 @@ dotenv.config();
 
 const DEMO_PASSWORD = 'ChangeMe!123';
 
+async function countLegacyUsers() {
+  try {
+    return await mongoose.connection.db.collection('users').countDocuments();
+  } catch {
+    return 0;
+  }
+}
+
+/** True if anything in verifichain already looks seeded or migrated. */
+async function databaseHasData() {
+  const [admins, issuers, students, institutions, certificates, legacyUsers] = await Promise.all([
+    AdminAccount.estimatedDocumentCount(),
+    IssuerAccount.estimatedDocumentCount(),
+    StudentAccount.estimatedDocumentCount(),
+    Institution.estimatedDocumentCount(),
+    Certificate.estimatedDocumentCount(),
+    countLegacyUsers(),
+  ]);
+  return admins + issuers + students + institutions + certificates + legacyUsers > 0;
+}
+
 export async function runSeed({ force = false, quiet = false } = {}) {
   const log = quiet ? () => {} : console.log;
 
@@ -28,12 +49,24 @@ export async function runSeed({ force = false, quiet = false } = {}) {
     } catch {
       /* legacy collection may not exist */
     }
-  } else {
-    const existingAdmin = await AdminAccount.findOne();
-    if (existingAdmin) {
-      log('[seed] Data already present — skipping (use force to reset)');
-      return { skipped: true };
+  } else if (await databaseHasData()) {
+    const [hasAdmin, hasIssuer, hasStudent, legacyUsers] = await Promise.all([
+      AdminAccount.exists({}),
+      IssuerAccount.exists({}),
+      StudentAccount.exists({}),
+      countLegacyUsers(),
+    ]);
+    const hasSegregated = hasAdmin || hasIssuer || hasStudent;
+    if (!hasSegregated && legacyUsers > 0) {
+      log('[seed] Skipping — legacy users collection found. Run: npm run migrate-accounts');
+    } else if (!hasSegregated) {
+      log(
+        '[seed] Skipping — institutions/certificates already exist without account rows. Run: npm run reseed'
+      );
+    } else {
+      log('[seed] Data already present — skipping (use npm run reseed to reset)');
     }
+    return { skipped: true };
   }
 
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 12);

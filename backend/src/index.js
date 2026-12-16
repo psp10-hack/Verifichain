@@ -7,7 +7,17 @@ async function main() {
   await connectDatabase();
 
   if (env.seedOnStart) {
-    await runSeed({ quiet: false });
+    try {
+      await runSeed({ quiet: false });
+    } catch (err) {
+      if (err?.code === 11000) {
+        console.warn(
+          '[seed] Skipped — duplicate key (demo data already in MongoDB). Use `npm run reseed` to reset, or `npm run migrate-accounts` if you still have a legacy `users` collection.'
+        );
+      } else {
+        throw err;
+      }
+    }
   }
 
   const app = createApp();

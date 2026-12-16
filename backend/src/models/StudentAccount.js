@@ -14,6 +14,4 @@ const studentAccountSchema = new mongoose.Schema(
   }
 );
 
-studentAccountSchema.index({ email: 1 });
-
 export const StudentAccount = mongoose.model('StudentAccount', studentAccountSchema);

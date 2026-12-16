@@ -14,6 +14,4 @@ const adminAccountSchema = new mongoose.Schema(
   }
 );
 
-adminAccountSchema.index({ email: 1 });
-
 export const AdminAccount = mongoose.model('AdminAccount', adminAccountSchema);

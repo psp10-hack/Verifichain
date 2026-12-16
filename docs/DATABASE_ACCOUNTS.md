@@ -21,10 +21,12 @@ npm run migrate-accounts
 
 Then verify logins and optionally drop `users` in Compass.
 
-Fresh demo data:
+Fresh demo data (wipes certificates, institutions, and all account collections):
 
 ```bash
 npm run reseed
 ```
+
+If `npm run dev` logs **Skipping — institutions/certificates already exist without account rows**, your DB still has old demo certs but empty `admin_accounts` after the account split — either **`npm run reseed`** or **`npm run migrate-accounts`** if a legacy `users` collection remains.
 
 `GET /api/health` (development) reports counts per collection, including `users_legacy` if the old collection remains.
