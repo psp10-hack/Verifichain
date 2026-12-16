@@ -26,8 +26,10 @@ export async function listCertificates(req, res) {
   const q = req.query.q != null ? String(req.query.q).trim() : '';
   const filter = { recipientEmail: email };
   if (q) {
+    const upper = q.toUpperCase();
     const rx = new RegExp(escapeRegex(q), 'i');
     filter.$or = [
+      { certificateId: upper },
       { certificateId: rx },
       { title: rx },
       { eventCourse: rx },
@@ -43,7 +45,7 @@ export async function listCertificates(req, res) {
 export async function getCertificate(req, res) {
   const email = req.user.email.toLowerCase();
   const certificate = await Certificate.findOne({
-    certificateId: req.params.certificateId,
+    certificateId: decodeURIComponent(req.params.certificateId).trim().toUpperCase(),
     recipientEmail: email,
   }).populate('institutionId', 'name status');
 
@@ -60,8 +62,9 @@ export async function getCertificate(req, res) {
 export async function downloadPdf(req, res, next) {
   try {
     const email = req.user.email.toLowerCase();
+    const certId = decodeURIComponent(req.params.certificateId).trim().toUpperCase();
     const certificate = await Certificate.findOne({
-      certificateId: req.params.certificateId,
+      certificateId: certId,
       recipientEmail: email,
     }).populate('institutionId', 'name');
 

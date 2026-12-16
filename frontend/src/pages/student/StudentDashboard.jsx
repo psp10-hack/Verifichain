@@ -1,121 +1,173 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import DownloadCertificateButton from '../../components/DownloadCertificateButton';
 
-function escapeForDisplay(q) {
-  return q.trim();
-}
-
 export default function StudentDashboard() {
   const { token } = useAuth();
   const [certificates, setCertificates] = useState([]);
-  const [count, setCount] = useState(0);
+  const [totalLinked, setTotalLinked] = useState(null);
   const [q, setQ] = useState('');
   const [searched, setSearched] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const load = useCallback(
-    (searchQuery = '') => {
-      setError('');
-      setLoading(true);
-      const trimmed = escapeForDisplay(searchQuery);
-      const query = trimmed ? `?q=${encodeURIComponent(trimmed)}` : '';
-      return api(`/student/certificates${query}`, { token })
-        .then((d) => {
-          const list = d.data || [];
-          setCertificates(list);
-          setCount(list.length);
-          setSearched(Boolean(trimmed));
-        })
-        .catch((e) => setError(e.message))
-        .finally(() => setLoading(false));
-    },
-    [token]
-  );
+  const refreshDashboard = async () => {
+    const dash = await api('/student/dashboard', { token });
+    const all = dash.data?.certificates || [];
+    setTotalLinked(dash.data?.count ?? all.length);
+    return all;
+  };
+
+  const loadCertificates = async (searchQuery = '') => {
+    setError('');
+    setLoading(true);
+    const trimmed = searchQuery.trim();
+    try {
+      if (!trimmed) {
+        const all = await refreshDashboard();
+        setCertificates(all);
+        setSearched(false);
+      } else {
+        const params = new URLSearchParams({ q: trimmed });
+        const res = await api(`/student/certificates?${params.toString()}`, { token });
+        setCertificates(Array.isArray(res.data) ? res.data : []);
+        setSearched(true);
+        if (totalLinked === null) {
+          const dash = await api('/student/dashboard', { token });
+          setTotalLinked(dash.data?.count ?? 0);
+        }
+      }
+    } catch (e) {
+      setError(e.message);
+      setCertificates([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    load();
-  }, [load]);
+    loadCertificates('');
+  }, [token]);
+
+  const subtitle =
+    totalLinked === null
+      ? 'Loading…'
+      : searched
+        ? `${certificates.length} match(es) · ${totalLinked} total linked to your email`
+        : `${totalLinked} credential(s) linked to your email`;
 
   return (
-    <div className="page-block">
+    <div className="page-block student-dashboard">
       <h2 className="section-title">My certificates</h2>
-      <p className="page-subtitle">
-        {loading ? 'Loading…' : `${count} credential(s) linked to your student email`}
-      </p>
+      <p className="page-subtitle">{loading && !searched ? 'Loading…' : subtitle}</p>
       {error && <p className="alert alert-error">{error}</p>}
 
       <form
         className="toolbar card admin-cert-toolbar"
         onSubmit={(e) => {
           e.preventDefault();
-          load(q);
+          loadCertificates(q);
         }}
       >
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search by certificate ID, title, program, or your name on cert…"
+          placeholder="Search by certificate ID, title, or program…"
           aria-label="Search certificates"
         />
-        <button type="submit" className="btn btn-primary btn-sm">
+        <button type="submit" className="btn btn-primary btn-sm" disabled={loading}>
           Search
         </button>
         <button
           type="button"
           className="btn btn-ghost btn-sm"
+          disabled={loading}
           onClick={() => {
             setQ('');
-            setSearched(false);
-            load('');
+            loadCertificates('');
           }}
         >
-          Clear
+          Show all
         </button>
       </form>
 
-      <StudentCertificateList certificates={certificates} searched={searched} searchQuery={q.trim()} />
-    </div>
-  );
-}
-
-function StudentCertificateList({ certificates, searched, searchQuery }) {
-  return (
-    <div className="cert-grid">
-      {certificates.map((c) => (
-        <article key={c._id} className="card cert-card">
-          <h3>{c.title}</h3>
-          <p className="muted">{c.institutionId?.name}</p>
-          <p>
-            <code className="small">{c.certificateId}</code>
-          </p>
-          <p>
-            <span className={`badge badge-${c.status}`}>{c.status}</span>
-          </p>
-          <StudentCardActions cert={c} />
-        </article>
-      ))}
-      {certificates.length === 0 && (
-        <p className="empty">
+      {!loading && certificates.length === 0 && (
+        <p className="alert alert-warn student-empty-hint">
           {searched
-            ? `No certificates match “${searchQuery}”. Try part of the ID (e.g. VC-DEMO-VALID-001).`
-            : 'No certificates are linked to your account yet. Ask your institution to issue using your student login email.'}
+            ? `No certificates match “${q.trim()}”. Try the full ID (e.g. VC-…), or click Show all.`
+            : 'No certificates are linked to your login email yet. Ask your institution to issue using the same email you use here.'}
         </p>
       )}
-    </div>
-  );
-}
 
-function StudentCardActions({ cert }) {
-  return (
-    <div className="card-actions-row">
-      <DownloadCertificateButton certificateId={cert.certificateId} role="student" />
-      <Link to={`/student/certificates/${cert.certificateId}`} className="btn btn-secondary btn-sm">
-        View details
-      </Link>
+      {certificates.length > 0 && (
+        <section className="card table-wrap student-cert-table-wrap">
+          <table className="student-cert-table">
+            <thead>
+              <tr>
+                <th>Certificate ID</th>
+                <th>Title</th>
+                <th>Institution</th>
+                <th>Status</th>
+                <th>Issued</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {certificates.map((c) => (
+                <tr key={c.certificateId || c._id}>
+                  <td>
+                    <code className="cert-id-cell">{c.certificateId}</code>
+                  </td>
+                  <td>{c.title}</td>
+                  <td>{c.institutionId?.name || '—'}</td>
+                  <td>
+                    <span className={`badge badge-${c.status}`}>{c.status}</span>
+                  </td>
+                  <td>{c.issueDate ? new Date(c.issueDate).toLocaleDateString() : '—'}</td>
+                  <td className="table-actions">
+                    <DownloadCertificateButton
+                      certificateId={c.certificateId}
+                      role="student"
+                      className="btn btn-secondary btn-sm"
+                    />
+                    <Link
+                      to={`/student/certificates/${encodeURIComponent(c.certificateId)}`}
+                      className="btn btn-primary btn-sm"
+                    >
+                      Details
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
+
+      {certificates.length > 0 && (
+        <div className="cert-grid student-cert-grid">
+          {certificates.map((c) => (
+            <article key={`card-${c.certificateId}`} className="card cert-card">
+              <h3>{c.title}</h3>
+              <p className="muted">{c.institutionId?.name}</p>
+              <p>
+                <code className="small">{c.certificateId}</code>
+              </p>
+              <p>
+                <span className={`badge badge-${c.status}`}>{c.status}</span>
+              </p>
+              <div className="card-actions-row">
+                <DownloadCertificateButton certificateId={c.certificateId} role="student" />
+                <Link to={`/student/certificates/${encodeURIComponent(c.certificateId)}`} className="btn btn-secondary btn-sm">
+                  View details
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
